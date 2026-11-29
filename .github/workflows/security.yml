@@ -14,6 +14,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Simulate CI Failure
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'test/ci-failure' }}
+        run: exit 1
+        
       - name: Checkout Repository
         uses: actions/checkout@v6
         with:
