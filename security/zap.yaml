@@ -36,7 +36,7 @@ env:
 jobs:
 - type: passiveScan-config
   parameters:
-  scanOnlyInScope: true
+    scanOnlyInScope: true
 
 - type: requestor
   parameters:
@@ -59,7 +59,7 @@ jobs:
     context: "http://127.0.0.1:8000"
     user: "ZAP Test User"
     maxRuleDurationInMins: 3
-    maxScanDurationInMins: 2
+    maxScanDurationInMins: 3
     handleAntiCSRFTokens: true
     threadPerHost: 2
 
