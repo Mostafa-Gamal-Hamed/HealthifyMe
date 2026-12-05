@@ -1,0 +1,83 @@
+env:
+  contexts:
+  - name: http://127.0.0.1:8000
+    urls:
+    - http://127.0.0.1:8000
+    includePaths:
+      - 'http://127\.0\.0\.1:8000/.*'
+    authentication:
+      method: form
+      parameters:
+        loginPageUrl: http://127.0.0.1:8000/login
+        loginRequestUrl: http://127.0.0.1:8000/login
+        loginRequestBody: '_token=placeholder&email={%username%}&password={%password%}'
+      verification:
+        method: poll
+        loggedInRegex: (?i)HTTP/\d(?:\.\d)?\s+200\b
+        loggedOutRegex: "(?im)^Location:\\s*(?:https?://[^/\\s]+)?/login\\b"
+        pollFrequency: 10
+        pollUnits: requests
+        pollUrl: http://127.0.0.1:8000/dashboard
+        pollPostData: ""
+    sessionManagement:
+      method: cookie
+    technology: {}
+    structure: {}
+    users:
+    - name: "ZAP Test User"
+      credentials:
+        username: "${ZAP_USERNAME}"
+        password: "${ZAP_PASSWORD}"
+  parameters:
+    failOnError: true
+    failOnWarning: true
+    continueOnFailure: false
+    progressToStdout: true
+jobs:
+- type: passiveScan-config
+  parameters:
+    scanOnlyInScope: true
+
+- type: requestor
+  parameters:
+    user: "ZAP Test User"
+  requests:
+  - name: zaproxy@example.com
+    url: http://127.0.0.1:8000/dashboard
+    method: GET
+    responseCode: 200
+
+- type: spider
+  parameters:
+    context: "http://127.0.0.1:8000"
+    user: "ZAP Test User"
+    url: "http://127.0.0.1:8000/dashboard"
+    maxDuration: 5
+
+- type: activeScan
+  parameters:
+    context: "http://127.0.0.1:8000"
+    user: "ZAP Test User"
+    maxRuleDurationInMins: 3
+    maxScanDurationInMins: 3
+    handleAntiCSRFTokens: true
+    threadPerHost: 2
+
+- type: passiveScan-wait
+  parameters:
+    maxDuration: 5
+
+- type: report
+  parameters:
+    template: traditional-html
+    reportDir: '/zap/wrk'
+    reportFile: HealthifyMe-DAST-Report.html
+    reportTitle: HealthifyMe Automated DAST Report
+    displayReport: false
+
+- type: exitStatus
+  parameters:
+    errorLevel: Medium
+    okExitValue: 0
+    errorExitValue: 1
+    warnExitValue: 2
