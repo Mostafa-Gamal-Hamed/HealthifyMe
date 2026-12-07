@@ -80,7 +80,8 @@ class ZapSummaryTests(unittest.TestCase):
         with patch("sys.stdin", io.StringIO(json.dumps(fixture))), contextlib.redirect_stdout(output):
             self.assertEqual(self.module["main"](), 0)
         result = output.getvalue()
-        self.assertIn("rule=6-4 confidence=medium area=food method=GET parameter=category instances=2", result)
+        self.assertIn("rule=6-4 confidence=medium area=food method=GET parameter=category instances=1 evidence=present", result)
+        self.assertIn("rule=6-4 confidence=medium area=food method=GET parameter=category instances=1 evidence=absent", result)
         self.assertIn("area=other method=unknown parameter=other-or-path", result)
         self.assertIn("area=home method=POST", result)
         self.assertIn("area=other method=POST parameter=other-or-path", result)
