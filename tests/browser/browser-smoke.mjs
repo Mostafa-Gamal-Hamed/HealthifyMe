@@ -117,6 +117,8 @@ try {
     phase = 'public pages';
     await navigate('/', 'body');
     await navigate('/contact', '#contactForm');
+    await poll(() => evaluate("typeof window.jQuery?.fn?.validate === 'function' && !!window.jQuery('#contactForm').data('validator')"), 'Contact validation plugin did not initialize');
+    await poll(() => evaluate("window.jQuery('#contactForm').valid() === false"), 'Empty contact form did not fail validation');
     await navigate('/login', '#loginForm');
     await poll(() => evaluate("typeof window.jQuery === 'function'"), 'Local JavaScript did not load');
     phase = 'regular user login, dashboard and profile';

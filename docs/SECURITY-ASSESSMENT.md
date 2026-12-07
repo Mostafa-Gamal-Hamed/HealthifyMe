@@ -23,3 +23,7 @@ The enforced-CSP revision passed 58 PHPUnit tests (234 assertions) and the limit
 ## Quality gate and browser verification update
 
 Commit c9da110 passed the SonarCloud Quality Gate with 97.9% new-code coverage, zero new issues and zero security hotspots. PHP, JavaScript and Python tests passed. Browser smoke completed the selected functional interactions but failed its final check (11 CSP log entries, one JavaScript exception). The subsequent changes extract the bundled SweetAlert stylesheet to a local CSS asset and remove unused admin template initializers that target absent elements. Browser and authenticated DAST revalidation remain required. No CSP relaxation or alert suppression is used.
+
+## Authenticated scan update
+
+Commit 8dd4529 passed the browser smoke test, SonarCloud, and all preceding checks. The authenticated ZAP scan completed and reported one High finding (rule 10003, vulnerable JavaScript library) and no Medium findings in its sanitized summary. The specific library was not identified by that summary. Source review independently identified an outdated jQuery Validation 1.19.3 distribution; it is being replaced by the upstream 1.22.1 release. The next scan will report only allowlisted public library paths for rule 10003. The finding remains open until retested. Lower-severity findings also require triage.

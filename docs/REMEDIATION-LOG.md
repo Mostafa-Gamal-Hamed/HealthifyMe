@@ -17,3 +17,5 @@
 | DAST | Medium-or-higher failure policy | Confirmed; remaining alerts require remediation and retest |
 
 This record intentionally omits raw reports, secret values and details of unresolved findings. Do not mark pending items as fixed until verification succeeds.
+
+| Vendored jQuery Validation | Replace 1.19.3 with upstream 1.22.1 minified distribution (MIT) | Browser validation and ZAP retest pending; attribution of rule 10003 not yet confirmed |

@@ -37,6 +37,28 @@ class ZapSummaryTests(unittest.TestCase):
         self.assertNotIn("private fixture", output.getvalue())
         self.assertNotIn("invalid", output.getvalue())
 
+    def test_library_diagnostics_only_emit_allowlisted_local_asset_names(self):
+        fixture = {"site": [{"alerts": [
+            {"pluginid": 10003, "riskcode": "3", "instances": [
+                {"uri": "http://127.0.0.1:8000/js/jquery.validate.js?token=private-fixture"},
+                {"uri": "http://127.0.0.1:8000/private-record"},
+                {"uri": "https://example.invalid/js/jQuery.js"},
+                {"uri": "https://127.0.0.1:8000/js/jQuery.js"},
+                {"uri": "http://[invalid"},
+                {"uri": 12345},
+            ]},
+            {"pluginid": 10021, "riskcode": "1", "instances": [{"uri": "http://127.0.0.1:8000/js/jQuery.js"}]},
+        ]}]}
+        output = io.StringIO()
+        with patch("sys.stdin", io.StringIO(json.dumps(fixture))), contextlib.redirect_stdout(output):
+            self.assertEqual(self.module["main"](), 0)
+        result = output.getvalue()
+        self.assertIn("Vulnerable library candidate: /js/jquery.validate.js", result)
+        self.assertNotIn("private-fixture", result)
+        self.assertNotIn("private-record", result)
+        self.assertNotIn("example.invalid", result)
+        self.assertNotIn("/js/jQuery.js", result)
+
     def test_invalid_reports_fail_closed(self):
         for value in ("not-json", "[]", "{}", '{"site":[null]}'):
             with self.subTest(value=value), patch("sys.stdin", io.StringIO(value)), contextlib.redirect_stdout(io.StringIO()):

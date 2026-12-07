@@ -242,7 +242,7 @@
 @endsection
 
 @section('script')
-    <script src="{{ asset('js/jquery.validate.js') }}"></script>
+    <script src="{{ asset('js/jquery.validate.min.js') }}"></script>
     <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             // Form Validation
