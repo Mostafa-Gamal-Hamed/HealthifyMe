@@ -21,3 +21,11 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Local-only environment and security scan output
+.env.*
+!.env.example
+/coverage.xml
+/HealthifyMe-DAST-Report*.html
+/security/*Report*.html
+/security/zap-work/

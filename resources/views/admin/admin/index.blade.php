@@ -219,6 +219,12 @@
                 }, 300);
             });
 
+            function escapeHtml(value) {
+                const element = document.createElement('span');
+                element.textContent = value ?? '';
+                return element.innerHTML;
+            }
+
             function performSearch(query) {
                 const tbody = $('#adminTableBody');
                 tbody.html(
@@ -238,13 +244,13 @@
                                 html += `
                             <tr>
                                 <td class="fw-bold">#${admin.id}</td>
-                                <td>${admin.firstName} ${admin.lastName}</td>
+                                <td>${escapeHtml(admin.firstName)} ${escapeHtml(admin.lastName)}</td>
                                 <td>
                                     <span class="role-badge bg-${admin.role === 'superAdmin' ? 'danger' : 'info'}">
                                         ${admin.role.charAt(0).toUpperCase() + admin.role.slice(1)}
                                     </span>
                                 </td>
-                                <td>${admin.email}</td>
+                                <td>${escapeHtml(admin.email)}</td>
                                 <td>
                                     <button onclick="confirmStatusChange(${admin.id}, '${admin.status === 'active' ? 'inactive' : 'active'}')"
                                             class="status-badge border-0 text-${admin.status === 'active' ? 'success' : 'danger'}">
@@ -310,8 +316,20 @@
                 cancelButtonText: 'Cancel'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    const url = `{{ url('statusAdmin.admin.status/${newStatus}/${adminId}') }}`;
-                    window.location.href = url;
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = @json(url('statusAdmin.admin.status')) + '/' + encodeURIComponent(newStatus) + '/' + encodeURIComponent(adminId);
+                    const token = document.createElement('input');
+                    token.type = 'hidden';
+                    token.name = '_token';
+                    token.value = @json(csrf_token());
+                    const method = document.createElement('input');
+                    method.type = 'hidden';
+                    method.name = '_method';
+                    method.value = 'PATCH';
+                    form.append(token, method);
+                    document.body.appendChild(form);
+                    form.submit();
                 }
             });
         }

@@ -207,7 +207,20 @@
                 confirmButtonText: 'Yes, change it!'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    window.location.href = `{{url('status/${newStatus}/${userId}')}}`;
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = @json(url('status')) + '/' + encodeURIComponent(newStatus) + '/' + encodeURIComponent(userId);
+                    const token = document.createElement('input');
+                    token.type = 'hidden';
+                    token.name = '_token';
+                    token.value = @json(csrf_token());
+                    const method = document.createElement('input');
+                    method.type = 'hidden';
+                    method.name = '_method';
+                    method.value = 'PATCH';
+                    form.append(token, method);
+                    document.body.appendChild(form);
+                    form.submit();
                 }
             });
         }

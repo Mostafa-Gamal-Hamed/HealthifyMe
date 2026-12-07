@@ -49,17 +49,23 @@
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h2 class="mb-0">{{ $admin->firstName }} {{ $admin->lastName }}</h2>
                     @if ($admin->status === 'active')
-                        <a href="{{ route('admin.admin.status', ['type' => 'inactive', 'id' => $admin->id]) }}"
-                            class="btn btn-sm btn-danger"
-                            onclick="return confirm('Are you sure you want to deactivate this account?');">
-                            <i class="fas fa-user-slash me-1"></i> Deactivate Account
-                        </a>
+                        <form method="POST" action="{{ route('admin.admin.status', ['type' => 'inactive', 'id' => $admin->id]) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                onclick="return confirm('Are you sure you want to deactivate this account?');">
+                                <i class="fas fa-user-slash me-1"></i> Deactivate Account
+                            </button>
+                        </form>
                     @else
-                        <a href="{{ route('admin.admin.status', ['type' => 'active', 'id' => $admin->id]) }}"
-                            class="btn btn-sm btn-success"
-                            onclick="return confirm('Are you sure you want to activate this account?');">
-                            <i class="fas fa-user me-1"></i> Activate Account
-                        </a>
+                        <form method="POST" action="{{ route('admin.admin.status', ['type' => 'active', 'id' => $admin->id]) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn btn-sm btn-success"
+                                onclick="return confirm('Are you sure you want to activate this account?');">
+                                <i class="fas fa-user me-1"></i> Activate Account
+                            </button>
+                        </form>
                     @endif
                 </div>
 

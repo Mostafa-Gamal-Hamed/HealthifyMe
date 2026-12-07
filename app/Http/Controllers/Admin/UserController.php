@@ -21,7 +21,7 @@ class UserController extends Controller
 
     public function show(string $id)
     {
-        $user         = User::findOrFail($id);
+        $user         = User::whereIn('role', ['user', 'doctor'])->findOrFail($id);
         $specialDiets = SpecialDiet::where('user_id', $id)->latest()->get();
         $dietInfo     = $user->dietInfo;
 
@@ -54,7 +54,7 @@ class UserController extends Controller
 
     public function status(string $type, $id)
     {
-        $user         = User::findOrFail($id);
+        $user         = User::whereIn('role', ['user', 'doctor'])->findOrFail($id);
         $askForDiet   = $user->askForDiet;
         $user->status = $type;
         $user->save();
@@ -72,7 +72,7 @@ class UserController extends Controller
 
     public function destroy(string $id)
     {
-        $user = User::findOrFail($id);
+        $user = User::whereIn('role', ['user', 'doctor'])->findOrFail($id);
 
         $user->diets()->detach();
         $user->delete();
