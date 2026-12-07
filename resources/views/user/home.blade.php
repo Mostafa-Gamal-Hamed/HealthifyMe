@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="{{ asset('css/owl.carousel.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/owl.theme.default.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/owl.theme.green.min.css') }}">
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         #veg {
             transition: 1s ease-in-out !important;
         }
@@ -249,7 +249,7 @@
 
 @section('script')
     <script src="{{ asset('js/owl.carousel.min.js') }}"></script>
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             // Loader
             setTimeout(function() {

@@ -10,15 +10,37 @@ class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $nonce = base64_encode(random_bytes(18));
+        $request->attributes->set('csp_nonce', $nonce);
         $response = $next($request);
+
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
-        // Report-only until legacy inline scripts and styles have been migrated
-        // and browser-level functional tests pass. Never treat this as enforcement.
-        $response->headers->set('Content-Security-Policy-Report-Only',
-            "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; img-src 'self' data: https:; style-src 'self' https://fonts.bunny.net https://cdnjs.cloudflare.com; font-src 'self' https://fonts.bunny.net https://cdnjs.cloudflare.com; frame-src https://www.google.com; connect-src 'self'");
+        $editor = 'https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.6.1/';
+        $response->headers->set('Content-Security-Policy', implode('; ', [
+            "default-src 'self'",
+            "script-src 'self' 'nonce-{$nonce}' {$editor}",
+            "script-src-attr 'none'",
+            "style-src 'self' 'nonce-{$nonce}' {$editor}",
+            "style-src-attr 'unsafe-inline'",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "frame-ancestors 'self'",
+            "form-action 'self'",
+            "img-src 'self' data: blob:",
+            "font-src 'self' data: {$editor}",
+            "media-src 'self' blob:",
+            "frame-src 'self'",
+            "connect-src 'self' {$editor}",
+            "worker-src 'self' blob:",
+        ]));
+
+        if ($request->isSecure()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
+        }
 
         return $response;
     }

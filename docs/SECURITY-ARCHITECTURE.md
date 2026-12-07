@@ -23,4 +23,4 @@ flowchart LR
 
 Authentication and verification protect user dashboard routes. Administrative middleware uses explicit role allowlists. Object-level checks must additionally constrain which records each administrative operation can target. Test-only seeding is environment-gated. Sensitive configuration belongs in the runtime environment, not source code.
 
-Baseline response headers are implemented in a global middleware. A report-only CSP baseline is present. Enforcement, browser validation, remaining external resource integrity review and production HTTPS configuration remain release verification tasks.
+Baseline response headers are implemented in a global middleware. A nonce-based enforcing CSP restricts scripts and blocks inline event-handler attributes; style attributes are retained for legacy UI compatibility. Browser validation and DAST retest are release tasks. HSTS is set only on HTTPS responses. External font stylesheets and the unconfigured CAPTCHA were removed; the TinyMCE CDN remains narrowly allowed with existing integrity attributes.

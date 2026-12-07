@@ -82,11 +82,11 @@ class UserController extends Controller
 
     public function search(string $search)
     {
-        $users = User::where('role', 'user')->whereAny([
+        $users = User::whereIn('role', ['user', 'doctor'])->whereAny([
             'firstName',
             'lastName',
             'email',
-        ], 'like', "%{$search}%")->get();
+        ], 'like', "%{$search}%")->limit(50)->get(['id', 'firstName', 'lastName', 'email', 'status', 'email_verified_at', 'created_at']);
 
         return response()->json(['users' => $users]);
     }

@@ -53,7 +53,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-sm"
-                                                onclick="return confirm('Are you sure?');">
+                                                data-confirm-click="Are you sure?">
                                                 <i class="fas fa-trash-alt"></i>
                                             </button>
                                         </form>
@@ -78,7 +78,7 @@
 
 @section('script')
     @if ($diets->isNotEmpty())
-        <script>
+        <script nonce="{{ request()->attributes->get('csp_nonce') }}">
             $(document).ready(function() {
                 $("#search").on("input", function() {
                     var value = $(this).val().toLowerCase();
@@ -128,7 +128,7 @@
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-danger btn-sm"
-                                                        onclick="return confirm('Are you sure?');">
+                                                        data-confirm-click="Are you sure?">
                                                         <i class="fas fa-trash-alt"></i>
                                                     </button>
                                                 </form>

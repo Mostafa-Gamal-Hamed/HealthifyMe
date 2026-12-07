@@ -77,7 +77,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-sm"
-                                                onclick="return confirm('Are you sure?');" title="Delete">
+                                                data-confirm-click="Are you sure?" title="Delete">
                                                 <i class="fas fa-trash-alt"></i>
                                             </button>
                                         </form>
@@ -93,7 +93,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         document.addEventListener('DOMContentLoaded', function() {
             // Toggle form visibility
             const toggleBtn = document.getElementById('toggleFormBtn');

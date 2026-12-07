@@ -22,6 +22,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Screen tracked files and reachable Git history
+        run: python3 security/secret-audit.py
+
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
@@ -125,6 +128,11 @@ jobs:
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
 
+      - name: Build Frontend Assets
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
       - name: Prepare DAST Environment
         run: |
           cp .env.example .env
@@ -142,9 +150,19 @@ jobs:
       - name: Create DAST Test User
         run: php artisan db:seed --class=DastUserSeeder --force
 
+      - name: Create Disposable Browser Admin
+        run: |
+          PASSWORD=$(openssl rand -hex 24)
+          echo "::add-mask::$PASSWORD"
+          export BROWSER_ADMIN_EMAIL=browser-admin@example.test
+          export BROWSER_ADMIN_PASSWORD="$PASSWORD"
+          echo "BROWSER_ADMIN_EMAIL=$BROWSER_ADMIN_EMAIL" >> "$GITHUB_ENV"
+          echo "BROWSER_ADMIN_PASSWORD=$BROWSER_ADMIN_PASSWORD" >> "$GITHUB_ENV"
+          php artisan tinker --execute='if (!app()->environment("dast")) { throw new RuntimeException("Wrong environment"); } $user = new App\Models\User(); $user->forceFill(["firstName"=>"Browser","lastName"=>"Admin","email"=>getenv("BROWSER_ADMIN_EMAIL"),"email_verified_at"=>now(),"password"=>Illuminate\Support\Facades\Hash::make(getenv("BROWSER_ADMIN_PASSWORD")),"role"=>"admin","status"=>"active","terms_accepted"=>true])->save();'
+
       - name: Start Laravel Server
         run: |
-          nohup env -u ZAP_PASSWORD -u ZAP_USERNAME \
+          nohup env -u ZAP_PASSWORD -u ZAP_USERNAME -u BROWSER_ADMIN_EMAIL -u BROWSER_ADMIN_PASSWORD \
             php artisan serve --host=127.0.0.1 --port=8000 \
             > "$RUNNER_TEMP/laravel.log" 2>&1 &
 
@@ -164,6 +182,11 @@ jobs:
 
           echo "Laravel failed to start"
           exit 1
+
+      - name: Browser Functional Smoke Tests
+        run: |
+          command -v google-chrome
+          node --experimental-websocket security/browser-smoke.mjs
 
       - name: Run Authenticated DAST
         env:
@@ -188,3 +211,8 @@ jobs:
               -e ZAP_PASSWORD \
               "$ZAP_IMAGE" \
               zap.sh -cmd -autorun /zap/wrk/zap.yaml
+
+      - name: Print Sanitized ZAP Rule Summary
+        if: ${{ always() }}
+        run: |
+          sudo python3 security/zap-summary.py "$RUNNER_TEMP/zap-work/HealthifyMe-DAST-Summary.json"

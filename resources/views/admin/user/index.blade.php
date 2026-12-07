@@ -3,7 +3,7 @@
 @section('title', 'User Management')
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .user-management-card {
             background: #ffffff;
             border-radius: 12px;
@@ -109,7 +109,7 @@
                                     <td>{{ $user->email }}</td>
                                     <td>
                                         <button
-                                            onclick="confirmStatusChange({{ $user->id }}, '{{ $user->status === 'active' ? 'inactive' : 'active' }}')"
+                                            data-status-id="{{ $user->id }}" data-new-status="{{ $user->status === 'active' ? 'inactive' : 'active' }}"
                                             class="status-badge border-0 text-{{ $user->status === 'active' ? 'success' : 'danger' }}">
                                             <i class="fas fa-circle me-1 small"></i>
                                             {{ ucfirst($user->status) }}
@@ -136,7 +136,7 @@
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-danger"
                                                     data-bs-toggle="tooltip" title="Delete User"
-                                                    onclick="return confirm('Are you sure you want to delete this user?')">
+                                                    data-confirm-click="Are you sure you want to delete this user?">
                                                     <i class="fas fa-trash-alt"></i>
                                                 </button>
                                             </form>
@@ -161,7 +161,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             let searchTimeout;
 
@@ -173,24 +173,71 @@
             });
 
             function performSearch(value) {
-                const tbody = $('#userTableBody');
-                tbody.html(
-                    '<tr><td colspan="6" class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></td></tr>'
-                    );
-
+                if (!value.trim()) {
+                    window.location.reload();
+                    return;
+                }
+                const tbody = document.getElementById('userTableBody');
+                const showMessage = (message) => {
+                    const row = tbody.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = 6;
+                    cell.textContent = message;
+                };
+                tbody.replaceChildren();
+                showMessage('Loading...');
                 $.ajax({
-                    url: "{{ url('admin.users.search') }}",
+                    url: @json(url('userSearch')) + '/' + encodeURIComponent(value),
                     method: 'GET',
-                    data: {
-                        query: value
-                    },
                     success: function(response) {
-                        tbody.html(response.html);
+                        tbody.replaceChildren();
+                        if (!response.users?.length) {
+                            showMessage('No matching users found');
+                            return;
+                        }
+                        for (const user of response.users) {
+                            const id = Number(user.id);
+                            if (!Number.isSafeInteger(id) || id <= 0) continue;
+                            const row = tbody.insertRow();
+                            row.insertCell().textContent = user.firstName + ' ' + user.lastName;
+                            row.insertCell().textContent = user.email;
+                            const button = document.createElement('button');
+                            button.type = 'button';
+                            button.className = 'status-badge border-0';
+                            button.textContent = user.status;
+                            button.dataset.statusId = String(id);
+                            button.dataset.newStatus = user.status === 'active' ? 'inactive' : 'active';
+                            row.insertCell().append(button);
+                            row.insertCell().textContent = user.email_verified_at ? 'Verified' : 'Pending';
+                            row.insertCell().textContent = new Date(user.created_at).toLocaleDateString('en-GB');
+                            const actions = row.insertCell();
+                            const link = document.createElement('a');
+                            link.href = @json(url('user')) + '/' + id;
+                            link.className = 'btn btn-sm btn-info';
+                            link.textContent = 'View';
+                            actions.append(link);
+                            const form = document.createElement('form');
+                            form.method = 'POST';
+                            form.action = @json(url('deleteUser')) + '/' + id;
+                            form.dataset.confirmSubmit = 'Are you sure you want to delete this user?';
+                            for (const [name, value] of [['_token', @json(csrf_token())], ['_method', 'DELETE']]) {
+                                const hidden = document.createElement('input');
+                                hidden.type = 'hidden';
+                                hidden.name = name;
+                                hidden.value = value;
+                                form.append(hidden);
+                            }
+                            const remove = document.createElement('button');
+                            remove.type = 'submit';
+                            remove.className = 'btn btn-sm btn-danger';
+                            remove.textContent = 'Delete';
+                            form.append(remove);
+                            actions.append(form);
+                        }
                     },
-                    error: function(xhr) {
-                        tbody.html(
-                            `<tr><td colspan="6" class="text-center text-danger">Error loading results</td></tr>`
-                            );
+                    error: function() {
+                        tbody.replaceChildren();
+                        showMessage('Error loading results');
                     }
                 });
             }

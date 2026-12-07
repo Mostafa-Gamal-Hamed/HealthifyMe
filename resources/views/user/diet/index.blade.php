@@ -66,7 +66,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             const limit = 9;
             let offset = {{ count($diets) }};

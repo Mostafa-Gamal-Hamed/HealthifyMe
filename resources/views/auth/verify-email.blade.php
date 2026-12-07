@@ -12,7 +12,7 @@
 @endsection
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .verify-email-page {
             background-color: #f8f9fa;
             background-image: url("{{ asset('images/auth-bg.jpg') }}");
@@ -100,7 +100,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             // Form submission loading state
             $('form').on('submit', function() {

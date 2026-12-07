@@ -17,7 +17,7 @@
 @endsection
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .contact {
             padding: 3rem 0;
             background-color: #f8f9fa;
@@ -149,7 +149,7 @@
                                 <label for="email" class="form-label">Email Address *</label>
                                 <input type="email" name="email"
                                     class="form-control @error('email') is-invalid @enderror" id="email"
-                                    value="{{ old('email') }}" placeholder="your@email.com">
+                                    value="{{ old('email') }}" placeholder="contact@example.test">
                                 @error('email')
                                     <div class="error">{{ $message }}</div>
                                 @enderror
@@ -207,7 +207,7 @@
                             <i class="fas fa-envelope contact-icon"></i>
                             <div>
                                 <h5 class="mb-1">Email Us</h5>
-                                <p class="mb-0">healthifyme@healthifyme.com</p>
+                                <p class="mb-0">contact@example.test</p>
                             </div>
                         </div>
 
@@ -221,10 +221,7 @@
                         </div>
 
                         <div class="mt-4 rounded overflow-hidden">
-                            <iframe
-                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d55251.33663471533!2d31.217264582635075!3d30.059556316973204!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14583fa60b21beeb%3A0x79dfb296e8423bba!2sCairo%2C%20Cairo%20Governorate%2C%20Egypt!5e0!3m2!1sen!2sus!4v1746015458104!5m2!1sen!2sus"
-                                width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"
-                                referrerpolicy="no-referrer-when-downgrade"></iframe>
+                            <p class="text-muted">Portfolio demonstration only. Please submit synthetic contact information.</p>
                         </div>
 
                         {{-- <hr class="my-4">
@@ -246,7 +243,7 @@
 
 @section('script')
     <script src="{{ asset('js/jquery.validate.js') }}"></script>
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             // Form Validation
             $("#contactForm").validate({

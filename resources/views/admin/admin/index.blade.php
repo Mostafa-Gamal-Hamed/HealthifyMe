@@ -3,7 +3,7 @@
 @section('title', 'Admin Management')
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .admin-management-card {
             background: #ffffff;
             border-radius: 12px;
@@ -151,7 +151,7 @@
                                     <td>{{ $admin->email }}</td>
                                     <td>
                                         <button
-                                            onclick="confirmStatusChange({{ $admin->id }}, '{{ $admin->status === 'active' ? 'inactive' : 'active' }}')"
+                                            data-status-id="{{ $admin->id }}" data-new-status="{{ $admin->status === 'active' ? 'inactive' : 'active' }}"
                                             class="status-badge border-0 text-{{ $admin->status === 'active' ? 'success' : 'danger' }}">
                                             <i class="fas fa-circle me-1 small"></i>
                                             {{ ucfirst($admin->status) }}
@@ -181,7 +181,7 @@
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger"
                                                 data-bs-toggle="tooltip" title="Delete Admin"
-                                                onclick="return confirm('Are you sure?')">
+                                                data-confirm-click="Are you sure?">
                                                 <i class="fas fa-trash-alt"></i>
                                             </button>
                                         </form>
@@ -205,7 +205,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             // Initialize tooltips
             $('[data-bs-toggle="tooltip"]').tooltip();
@@ -232,7 +232,7 @@
                     );
 
                 $.ajax({
-                    url: "{{ url('adminSearch') }}/" + query,
+                    url: @json(url('adminSearch')) + "/" + encodeURIComponent(query),
                     method: 'GET',
                     data: {
                         query: query
@@ -252,7 +252,7 @@
                                 </td>
                                 <td>${escapeHtml(admin.email)}</td>
                                 <td>
-                                    <button onclick="confirmStatusChange(${admin.id}, '${admin.status === 'active' ? 'inactive' : 'active'}')"
+                                    <button data-status-id="${admin.id}" data-new-status="${admin.status === 'active' ? 'inactive' : 'active'}"
                                             class="status-badge border-0 text-${admin.status === 'active' ? 'success' : 'danger'}">
                                         <i class="fas fa-circle me-1 small"></i>
                                         ${admin.status.charAt(0).toUpperCase() + admin.status.slice(1)}
@@ -265,7 +265,7 @@
                                         '<span class="badge bg-warning text-dark"><i class="fas fa-exclamation-circle me-1"></i>Pending</span>'}
                                 </td>
                                 <td>
-                                    <a href="/admin/admins/${admin.id}"
+                                    <a href="{{ url('admin') }}/${admin.id}"
                                         class="btn btn-sm btn-info"
                                         data-bs-toggle="tooltip"
                                         title="View Details">
@@ -273,14 +273,14 @@
                                     </a>
                                 </td>
                                 <td>
-                                    <form action="/admin/admins/${admin.id}" method="POST">
+                                    <form action="{{ url('deleteAdmin') }}/${admin.id}" method="POST">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
                                                 class="btn btn-sm btn-danger"
                                                 data-bs-toggle="tooltip"
                                                 title="Delete Admin"
-                                                onclick="return confirm('Are you sure?')">
+                                                data-confirm-click="Are you sure?">
                                             <i class="fas fa-trash-alt"></i>
                                         </button>
                                     </form>

@@ -75,6 +75,14 @@ jobs:
     reportTitle: HealthifyMe Automated DAST Report
     displayReport: false
 
+- type: report
+  parameters:
+    template: traditional-json
+    reportDir: '/zap/wrk'
+    reportFile: HealthifyMe-DAST-Summary.json
+    reportTitle: HealthifyMe DAST Rule Summary
+    displayReport: false
+
 - type: exitStatus
   parameters:
     errorLevel: Medium

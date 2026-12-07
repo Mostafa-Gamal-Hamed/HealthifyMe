@@ -3,7 +3,7 @@
 @section('title', 'Add New Recipe')
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .recipe-form-container {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -276,7 +276,7 @@
         integrity="sha512-bib7srucEhHYYWglYvGY+EQb0JAAW0qSOXpkPTMgCgW8eLtswHA/K4TKyD4+FiXcRHcy8z7boYxk0HTACCTFMQ=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         // Initialize TinyMCE
         tinymce.init({
             selector: '#description',

@@ -29,18 +29,18 @@ flowchart TD
     GATE --> MERGE[Merge eligible when all checks pass]
 ```
 
-The DAST automation plan intentionally fails on Medium or higher alerts. Previous training runs demonstrated that policy; remediation and final verification are required before release. The current CSP is report-only, not enforcement; legacy browser behavior must be validated before enabling a strict policy. A green automated scan is not evidence that all vulnerabilities are absent.
+The DAST automation plan intentionally fails on Medium or higher alerts. Previous training runs demonstrated that policy; remediation and final verification are required before release. A nonce-based enforcing CSP and delegated UI events are implemented; browser and DAST revalidation are required before release. Inline style attributes remain permitted for existing UI compatibility. A green automated scan is not evidence that all vulnerabilities are absent.
 
 ## Local setup
 
-Use PHP 8.4 (as in CI), Composer, MySQL and a disposable local database. Node.js/npm are required if rebuilding frontend assets. The contact form stores local demo messages; configure CONTACT_RECIPIENT only with a mailbox you control if notifications are needed.
+Use PHP 8.4 (as in CI), Composer, MySQL and a disposable local database. Node.js/npm are required to build frontend assets. The contact form stores local demo messages; configure CONTACT_RECIPIENT only with a mailbox you control if notifications are needed.
 
 1. Clone the repository and check out the branch to review.
 2. Run `composer install`.
 3. Copy `.env.example` to `.env`. Configure a dedicated local MySQL database and credentials; never point this demo at a live database.
 4. Run `php artisan key:generate`, then `php artisan migrate`.
 5. Optional demo data: set a unique local-only `DEMO_SEED_PASSWORD` (at least 16 characters) in your shell and run `php artisan db:seed` against the fresh local database. The demo super-admin is `superadmin@example.test`; other seeded roles receive random passwords. Never reuse a real password or expose this instance publicly.
-6. Run `php artisan storage:link` if serving uploaded demo assets. Rebuild frontend assets with `npm ci` and `npm run build` if needed.
+6. Run `php artisan storage:link` if serving uploaded demo assets. Build frontend assets with `npm ci` and `npm run build` before starting the app.
 7. Start the local app with `php artisan serve`.
 
 Run `php artisan test` and `composer audit --locked`. For Clover coverage, enable Xdebug coverage mode and run `vendor/bin/phpunit --coverage-clover=coverage.xml`. Tests use an in-memory SQLite database.

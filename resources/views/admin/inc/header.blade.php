@@ -26,8 +26,9 @@
     {{-- jQuery --}}
     <script src="{{ asset('js/jQuery.js') }}"></script>
     <script src="{{ asset('js/safe-render.js') }}"></script>
-    <script src="{{ asset('js/sweetAlert.js') }}"></script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}" src="{{ asset('js/sweetAlert.js') }}"></script>
     @yield('jquery')
+    <script src="{{ asset('js/ui-actions.js') }}" defer></script>
 </head>
 
 <body>

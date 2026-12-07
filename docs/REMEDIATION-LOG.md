@@ -10,7 +10,10 @@
 | Pipeline integrity | Pinned actions and Docker images | Training execution confirmed |
 | Rich text and output contexts | Server-side HTML sanitization and encoding in selected dynamic views | Regression tests added; browser verification pending |
 | Public contact form | Request throttling, length bounds and optional notification recipient | Tests added; new CI verification pending |
-| Content Security Policy | Report-only baseline while legacy scripts are migrated | Enforcement pending |
+| Content Security Policy | Enforced nonce policy, delegated handlers and local asset build | Browser and DAST retesting pending |
+| External resources | Removed external fonts and map embed; retained versioned editor with existing SRI | DAST retesting pending |
+| Sensitive data | Restricted public recipe author fields; removed demo contact details; added limited Git history screening | Historical fixture values require private review |
+| Browser verification | Chromium smoke test of authentication, profile and admin controls | New CI execution pending |
 | DAST | Medium-or-higher failure policy | Confirmed; remaining alerts require remediation and retest |
 
 This record intentionally omits raw reports, secret values and details of unresolved findings. Do not mark pending items as fixed until verification succeeds.

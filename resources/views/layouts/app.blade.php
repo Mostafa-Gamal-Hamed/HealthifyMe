@@ -12,8 +12,6 @@
         <link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/x-icon">
 
         <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
         {{-- Css --}}
         <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
@@ -23,12 +21,12 @@
         <link href="{{ asset('admin/css/Featherlight.css') }}" rel="stylesheet">
 
         <!-- Build -->
-        <link rel="stylesheet" href="{{asset('build/assets/app-BwHaPEbd.css')}}">
-        <script src="{{asset('build/assets/app-CbEvcXly.js')}}"></script>
+        @vite('resources/css/app.css')
 
         {{-- SweetAlert --}}
-        <script src="{{ asset('js/sweetAlert.js') }}"></script>
-    </head>
+        <script nonce="{{ request()->attributes->get('csp_nonce') }}" src="{{ asset('js/sweetAlert.js') }}"></script>
+        <script src="{{ asset('js/ui-actions.js') }}" defer></script>
+</head>
     <body class="font-sans antialiased">
         <div class="min-h-screen bg-gray-100">
             @include('layouts.navigation')

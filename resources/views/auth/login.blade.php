@@ -13,7 +13,7 @@
 
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .login-page {
             background-color: #f8f9fa;
             background-image: url("{{ asset('images/login-bg.jpg') }}");
@@ -176,7 +176,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             // Password toggle functionality
             $('.toggle-password').on('click', function() {

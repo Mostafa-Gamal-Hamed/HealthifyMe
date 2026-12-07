@@ -23,7 +23,7 @@
 @endsection
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .about-section {
             padding: 5rem 0;
         }
