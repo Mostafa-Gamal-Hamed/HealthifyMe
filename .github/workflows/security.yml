@@ -25,7 +25,7 @@ jobs:
         with:
           php-version: "8.4"
           extensions: mbstring, xml, curl, zip, gd, intl, pdo_sqlite
-          coverage: none
+          coverage: xdebug
 
       - name: Check PHP Version
         run: php -v
@@ -41,7 +41,16 @@ jobs:
           cp .env.example .env
           php artisan key:generate --force
 
+      - name: Verify Coverage Driver
+        env:
+          XDEBUG_MODE: coverage
+        run: |
+          php --ri xdebug
+          php -r 'exit(extension_loaded("xdebug") && in_array("coverage", xdebug_info("mode"), true) ? 0 : 1);'
+
       - name: Run PHPUnit Tests
+        env:
+          XDEBUG_MODE: coverage
         run: vendor/bin/phpunit --coverage-clover=coverage.xml
 
       - name: SonarQube Scan
