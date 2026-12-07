@@ -5,10 +5,10 @@ import pathlib
 import sys
 
 report = pathlib.Path(sys.argv[1])
-if not report.is_file():
+if sys.argv[1] != "-" and not report.is_file():
     print("ZAP summary unavailable: scan did not produce a JSON report.")
     sys.exit(1)
-data = json.loads(report.read_text(encoding="utf-8"))
+data = json.load(sys.stdin) if sys.argv[1] == "-" else json.loads(report.read_text(encoding="utf-8"))
 counts = collections.Counter()
 for site in data.get("site", []):
     for alert in site.get("alerts", []):

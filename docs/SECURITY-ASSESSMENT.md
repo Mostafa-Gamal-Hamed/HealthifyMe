@@ -15,3 +15,7 @@ The portfolio changes introduce additional authorization and seeder regression t
 ## Release criteria
 
 All required checks pass, findings are reviewed and validated, any accepted residual risk is explicitly recorded, raw scan output and credentials remain private, and the demo starts with synthetic data only. Complete CSP migration and browser smoke tests; review external scripts, role-specific access, uploads, input validation, and sensitive data handling. The project is not a full security assessment or production approval.
+
+## Verification update
+
+The enforced-CSP revision passed 58 PHPUnit tests (234 assertions) and the limited secret screening (834 text blobs). The SonarCloud gate failed on new-code coverage and security rating, so browser and DAST verification were skipped. JavaScript coverage tests, additional diagnostics and per-run disposable database credentials are now being introduced. Their results remain pending. A GitGuardian alert refers to a historical workflow commit; the current and historical credentials require independent triage. No gate thresholds were lowered.

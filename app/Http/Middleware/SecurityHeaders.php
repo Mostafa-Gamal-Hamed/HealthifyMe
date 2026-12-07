@@ -24,7 +24,7 @@ class SecurityHeaders
             "default-src 'self'",
             "script-src 'self' 'nonce-{$nonce}' {$editor}",
             "script-src-attr 'none'",
-            "style-src 'self' 'nonce-{$nonce}' {$editor}",
+            "style-src 'self' 'nonce-{$nonce}' 'sha256-RQJWtWi98UMOZIQ+P3blsXASWiX1eocP7Lzmsds8O8M=' {$editor}",
             "style-src-attr 'unsafe-inline'",
             "object-src 'none'",
             "base-uri 'self'",

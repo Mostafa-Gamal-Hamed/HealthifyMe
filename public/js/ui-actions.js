@@ -25,9 +25,18 @@ document.addEventListener('click', (event) => {
     const openImage = target.closest('[data-open-image]');
     if (openImage) {
         event.preventDefault();
-        const url = new URL(openImage.dataset.openImage, window.location.origin);
-        if (url.origin === window.location.origin && ['http:', 'https:'].includes(url.protocol)) {
-            window.open(url.href, '_blank', 'noopener,noreferrer');
+        // Only same-origin files under the public storage path are valid previews.
+        try {
+            const url = new URL(openImage.dataset.openImage, window.location.origin);
+            if (url.origin === window.location.origin && url.pathname.startsWith('/storage/')) {
+                const link = document.createElement('a');
+                link.href = url.pathname + url.search;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.click();
+            }
+        } catch {
+            // Ignore malformed preview URLs.
         }
     }
     const removeImage = target.closest('[data-remove-image]');

@@ -95,6 +95,8 @@ try {
     await login(process.env.BROWSER_ADMIN_EMAIL, process.env.BROWSER_ADMIN_PASSWORD);
     await navigate('/users', '#userTableBody');
     await poll(() => evaluate("!!document.querySelector('[data-status-id]')"), 'Admin status control missing');
+    await evaluate("(() => { const input = document.querySelector('#search'); input.value = 'no-matching-browser-fixture'; input.dispatchEvent(new Event('input', {bubbles:true})); })()");
+    await poll(() => evaluate("document.querySelector('#userTableBody').textContent.includes('No matching users found')"), 'Empty search result missing');
     await evaluate("(() => { const input = document.querySelector('#search'); input.value = 'ZAP'; input.dispatchEvent(new Event('input', {bubbles:true})); })()");
     await poll(() => evaluate("document.querySelector('#userTableBody').textContent.includes('ZAP') && !!document.querySelector('#userTableBody [data-status-id]')"), 'Admin search failed');
     await evaluate("document.querySelector('#userTableBody [data-status-id]').click()");

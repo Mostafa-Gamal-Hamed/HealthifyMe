@@ -29,3 +29,5 @@ yarn-error.log
 /HealthifyMe-DAST-Report*.html
 /security/*Report*.html
 /security/zap-work/
+
+/lcov.info
