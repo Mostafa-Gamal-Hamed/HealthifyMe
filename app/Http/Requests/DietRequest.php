@@ -30,6 +30,8 @@ class DietRequest extends FormRequest
             "fat"         => "nullable|numeric",
             "workouts"    => "required|string",
             "image"       => "nullable|image|mimes:png,jpg,jpeg,gif|max:5120",
+            "images"      => "nullable|array|max:3",
+            "images.*"    => "required|image|mimes:png,jpg,jpeg,gif|max:5120",
         ];
     }
 }

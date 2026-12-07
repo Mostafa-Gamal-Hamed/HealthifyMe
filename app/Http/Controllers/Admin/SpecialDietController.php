@@ -24,7 +24,7 @@ class SpecialDietController extends Controller
         $user = User::whereIn('role', ['user', 'doctor'])->findOrFail($id);
 
         $diet = new SpecialDiet();
-        $diet->fill($request->validated());
+        $diet->fill($request->safe()->except(['image', 'images']));
         $diet->user_id = $user->id;
 
         // Store images and encode their paths as JSON
