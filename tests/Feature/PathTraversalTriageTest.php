@@ -133,4 +133,34 @@ class PathTraversalTriageTest extends TestCase
         $this->assertSame('Demo', $user->fresh()->firstName);
     }
 
+    public function test_diet_target_rejects_file_path_and_accepts_only_supported_goals(): void
+    {
+        $user = User::factory()->create();
+        $data = [
+            '_method' => 'PATCH',
+            'age' => 30,
+            'weight' => 70,
+            'height' => 170,
+            'gender' => 'male',
+            'activity_level' => 'moderate',
+            'workout_hours_per_week' => 2,
+            'bodyFat' => 20,
+            'bodyWater' => 55,
+            'diseases' => 'Synthetic text',
+            'treatment' => 'Synthetic text',
+        ];
+        $this->actingAs($user)->postJson(route('profile.diet'), $data + ['target' => $this->fixture])
+            ->assertUnprocessable()->assertJsonValidationErrors('target')
+            ->assertDontSee($this->marker, false);
+        $this->assertDatabaseCount('diet_infos', 0);
+
+        foreach (['weight loss', 'weight stabilization', 'weight gain', 'increased muscle'] as $goal) {
+            $this->from(route('profile.edit'))->post(route('profile.diet'), $data + ['target' => $goal])
+                ->assertSessionHasNoErrors()->assertRedirect(route('profile.edit'));
+            $this->assertDatabaseHas('diet_infos', ['user_id' => $user->id, 'target' => $goal]);
+        }
+        $this->get(route('profile.edit'))->assertOk()->assertDontSee($this->marker, false);
+        $this->assertDatabaseCount('diet_infos', 1);
+    }
+
 }
