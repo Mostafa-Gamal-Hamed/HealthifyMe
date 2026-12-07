@@ -73,7 +73,7 @@ jobs:
 
     services:
       mysql:
-        image: mysql:8.4
+        image: mysql:8.4@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
         env:
           MYSQL_ROOT_PASSWORD: root-test-only
           MYSQL_DATABASE: healthifyme_dast
@@ -164,23 +164,25 @@ jobs:
           exit 1
 
       - name: Run Authenticated DAST
+        env:
+          ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
         run: |
-          WORK_DIR="$RUNNER_TEMP/zap-work"
-          mkdir -p "$WORK_DIR"
-          cp security/zap.yaml "$WORK_DIR/zap.yaml"
+            WORK_DIR="$RUNNER_TEMP/zap-work"
+            mkdir -p "$WORK_DIR"
+            cp security/zap.yaml "$WORK_DIR/zap.yaml"
 
-          docker pull ghcr.io/zaproxy/zaproxy:stable
+            docker pull "$ZAP_IMAGE"
 
-          ZAP_UID=$(docker run --rm ghcr.io/zaproxy/zaproxy:stable id -u)
-          ZAP_GID=$(docker run --rm ghcr.io/zaproxy/zaproxy:stable id -g)
+            ZAP_UID=$(docker run --rm "$ZAP_IMAGE" id -u)
+            ZAP_GID=$(docker run --rm "$ZAP_IMAGE" id -g)
 
-          sudo chown -R "$ZAP_UID:$ZAP_GID" "$WORK_DIR"
-          sudo chmod 700 "$WORK_DIR"
+            sudo chown -R "$ZAP_UID:$ZAP_GID" "$WORK_DIR"
+            sudo chmod 700 "$WORK_DIR"
 
-          docker run --rm \
-            --network host \
-            --mount "type=bind,source=$WORK_DIR,target=/zap/wrk" \
-            -e ZAP_USERNAME \
-            -e ZAP_PASSWORD \
-            ghcr.io/zaproxy/zaproxy:stable \
-            zap.sh -cmd -autorun /zap/wrk/zap.yaml
+            docker run --rm \
+              --network host \
+              --mount "type=bind,source=$WORK_DIR,target=/zap/wrk" \
+              -e ZAP_USERNAME \
+              -e ZAP_PASSWORD \
+              "$ZAP_IMAGE" \
+              zap.sh -cmd -autorun /zap/wrk/zap.yaml
