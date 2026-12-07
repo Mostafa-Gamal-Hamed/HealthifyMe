@@ -64,6 +64,15 @@ jobs:
           node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info tests/js/*.test.mjs
           test -s lcov.info
 
+      - name: Run Python Security Tool Tests and Coverage
+        run: |
+          python3 -m venv "$RUNNER_TEMP/python-coverage"
+          "$RUNNER_TEMP/python-coverage/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: coverage==7.10.7
+          "$RUNNER_TEMP/python-coverage/bin/python" -m coverage run --branch --source=security -m unittest discover -s tests/python -v
+          "$RUNNER_TEMP/python-coverage/bin/python" -m coverage report
+          "$RUNNER_TEMP/python-coverage/bin/python" -m coverage xml -o python-coverage.xml
+          test -s python-coverage.xml
+
       - name: SonarQube Scan
         id: sonar
         if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
@@ -127,34 +136,13 @@ jobs:
 
       - name: Build Frontend Assets
         run: |
-          npm ci --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           npm run build
 
       - name: Start Disposable MySQL
         env:
           MYSQL_IMAGE: mysql:8.4@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
-        run: |
-          set -euo pipefail
-          export MYSQL_ROOT_PASSWORD="$(openssl rand -hex 24)"
-          export MYSQL_PASSWORD="$(openssl rand -hex 24)"
-          echo "::add-mask::$MYSQL_ROOT_PASSWORD"
-          echo "::add-mask::$MYSQL_PASSWORD"
-          echo "DB_PASSWORD=$MYSQL_PASSWORD" >> "$GITHUB_ENV"
-          docker run -d --name healthifyme-dast-mysql \
-            --publish 127.0.0.1:3307:3306 \
-            -e MYSQL_ROOT_PASSWORD -e MYSQL_PASSWORD \
-            -e MYSQL_DATABASE=healthifyme_dast -e MYSQL_USER=dast_user \
-            "$MYSQL_IMAGE" >/dev/null
-          for i in {1..60}; do
-            if docker exec -e MYSQL_PWD="$MYSQL_PASSWORD" healthifyme-dast-mysql \
-              mysql -h 127.0.0.1 -u dast_user healthifyme_dast -e 'SELECT 1' >/dev/null 2>&1; then
-              echo "Disposable MySQL is ready"
-              exit 0
-            fi
-            sleep 2
-          done
-          echo "Disposable MySQL failed to start"
-          exit 1
+        run: bash security/start-disposable-mysql.sh
 
       - name: Prepare DAST Environment
         run: |
@@ -209,7 +197,7 @@ jobs:
       - name: Browser Functional Smoke Tests
         run: |
           command -v google-chrome
-          node --experimental-websocket security/browser-smoke.mjs
+          node --experimental-websocket tests/browser/browser-smoke.mjs
 
       - name: Run Authenticated DAST
         id: zap
@@ -240,7 +228,7 @@ jobs:
         if: ${{ always() && (steps.zap.outcome == 'success' || steps.zap.outcome == 'failure') }}
         run: |
           set -o pipefail
-          sudo cat "$RUNNER_TEMP/zap-work/HealthifyMe-DAST-Summary.json" | python3 security/zap-summary.py -
+          sudo cat "$RUNNER_TEMP/zap-work/HealthifyMe-DAST-Summary.json" | python3 security/zap-summary.py
 
       - name: Remove Disposable MySQL
         if: ${{ always() }}

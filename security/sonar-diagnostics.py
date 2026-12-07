@@ -2,7 +2,6 @@
 import json
 import os
 import re
-import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -32,11 +31,17 @@ if pr.isdigit() and os.environ.get("SONAR_TOKEN"):
     print("Sonar security rule identifiers:")
     for issue in result.get("issues", []):
         print(safe(issue.get("rule", "")), safe(issue.get("severity", "")), safe(issue.get("component", "")), safe(issue.get("line", "")))
-    coverage = get("measures/component_tree", {"component": PROJECT, "pullRequest": pr, "metricKeys": "new_coverage,new_lines_to_cover,new_uncovered_lines", "qualifiers": "FIL", "ps": "100"})
+    coverage = get("measures/component_tree", {"component": PROJECT, "pullRequest": pr, "metricKeys": "new_coverage,new_lines_to_cover,new_uncovered_lines,new_conditions_to_cover,new_uncovered_conditions", "strategy": "leaves", "ps": "500"})
     print("Sonar measured new-code coverage:")
-    for component in coverage.get("components", []):
-        metrics = {m["metric"]: m.get("period", {}).get("value", m.get("value", "")) for m in component.get("measures", [])}
-        if metrics.get("new_uncovered_lines", "0") not in ("0", "", None):
+    components = coverage.get("components", [])
+    print("Returned file components:", len(components))
+    for component in components:
+        metrics = {}
+        for measure in component.get("measures", []):
+            period = measure.get("period") or {}
+            periods = measure.get("periods") or []
+            metrics[measure["metric"]] = period.get("value", measure.get("value", periods[0].get("value", "") if periods else ""))
+        if metrics:
             print(safe(component.get("path", component.get("name", ""))), {k: safe(v) for k, v in metrics.items()})
 else:
     print("Sonar diagnostics not available for this event.")

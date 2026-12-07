@@ -9,3 +9,5 @@ ZAP uses form authentication, a protected dashboard request expecting HTTP 200, 
 Actions and container images use immutable references. Refresh them deliberately after security review; pinned content is not automatically patched. GitHub branch protection must require both Laravel CI and Authenticated DAST, with bypass restricted. Verify settings separately from the workflow file.
 
 The workflow generates random database root and application credentials for each disposable MySQL container, bound only to loopback. Older workflow commits contained fixed disposable test credentials; the historical GitGuardian finding must be reviewed separately. The login credential is generated per run and masked. Never add production secrets or real data to this workflow.
+
+Python security utilities have separate unit tests and a Cobertura XML coverage report. The Chromium browser smoke test lives in tests/browser because it is a test runner, not application code. JavaScript and Python coverage are imported alongside PHPUnit coverage; no coverage threshold is reduced.

@@ -31,3 +31,7 @@ yarn-error.log
 /security/zap-work/
 
 /lcov.info
+
+/.coverage
+/python-coverage.xml
+__pycache__/

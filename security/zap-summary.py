@@ -1,27 +1,39 @@
-"""Emit only numeric rule IDs, severity and counts; never raw URLs or evidence."""
+"""Summarize ZAP JSON received on stdin; no request details or arbitrary file access."""
 import collections
 import json
-import pathlib
 import sys
 
-report = pathlib.Path(sys.argv[1])
-if sys.argv[1] != "-" and not report.is_file():
-    print("ZAP summary unavailable: scan did not produce a JSON report.")
-    sys.exit(1)
-data = json.load(sys.stdin) if sys.argv[1] == "-" else json.loads(report.read_text(encoding="utf-8"))
-counts = collections.Counter()
-for site in data.get("site", []):
-    for alert in site.get("alerts", []):
-        rule = str(alert.get("pluginid", ""))
-        risk = str(alert.get("riskcode", ""))
-        if rule.isascii() and rule.isdigit() and risk in ("0", "1", "2", "3"):
+LABELS = ["Informational", "Low", "Medium", "High"]
+
+def summarize(data):
+    counts = collections.Counter()
+    for site in data.get("site", []):
+        for alert in site.get("alerts", []):
+            rule = str(alert.get("pluginid", ""))
+            risk = str(alert.get("riskcode", ""))
+            if not (rule.isascii() and rule.isdigit() and len(rule) <= 10 and risk in ("0", "1", "2", "3")):
+                continue
             try:
                 count = int(alert.get("count", len(alert.get("instances", []))))
             except (TypeError, ValueError):
                 count = 1
             counts[(int(risk), int(rule))] += max(1, count)
-labels = ["Informational", "Low", "Medium", "High"]
-print("ZAP sanitized rule summary (no URLs, payloads or credentials):")
-for (risk, rule), count in sorted(counts.items(), reverse=True):
-    print(f"{labels[risk]} | Rule {rule} | Instances {count}")
-print(f"Total distinct risk/rule pairs: {len(counts)}")
+    return counts
+
+def main():
+    try:
+        data = json.load(sys.stdin)
+        if not isinstance(data, dict) or not isinstance(data.get("site"), list):
+            raise ValueError("Invalid report structure")
+        counts = summarize(data)
+    except (TypeError, ValueError, AttributeError):
+        print("ZAP summary unavailable: invalid JSON report.")
+        return 1
+    print("ZAP sanitized rule summary (no URLs, payloads or credentials):")
+    for (risk, rule), count in sorted(counts.items(), reverse=True):
+        print(f"{LABELS[risk]} | Rule {rule} | Instances {count}")
+    print(f"Total distinct risk/rule pairs: {len(counts)}")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,169 @@
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import runpy
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+SECURITY = ROOT / "security"
+
+
+class ZapSummaryTests(unittest.TestCase):
+    def setUp(self):
+        self.module = runpy.run_path(str(SECURITY / "zap-summary.py"))
+
+    def test_counts_only_valid_rules_and_never_evidence(self):
+        data = {"site": [{"alerts": [
+            {"pluginid": "10038", "riskcode": "2", "count": "3", "evidence": "private fixture"},
+            {"pluginid": "10038", "riskcode": "2", "count": 2},
+            {"pluginid": "90003", "riskcode": "1", "instances": [{}, {}]},
+            {"pluginid": "123", "riskcode": "0", "count": "bad"},
+            {"pluginid": "456", "riskcode": "3", "count": 0},
+            {"pluginid": "invalid", "riskcode": "2"},
+            {"pluginid": "789", "riskcode": "5"},
+        ]}]}
+        output = io.StringIO()
+        with patch("sys.stdin", io.StringIO(json.dumps(data))), contextlib.redirect_stdout(output):
+            self.assertEqual(self.module["main"](), 0)
+        self.assertIn("Medium | Rule 10038 | Instances 5", output.getvalue())
+        self.assertIn("Low | Rule 90003 | Instances 2", output.getvalue())
+        self.assertIn("Informational | Rule 123 | Instances 1", output.getvalue())
+        self.assertIn("High | Rule 456 | Instances 1", output.getvalue())
+        self.assertNotIn("private fixture", output.getvalue())
+        self.assertNotIn("invalid", output.getvalue())
+
+    def test_invalid_reports_fail_closed(self):
+        for value in ("not-json", "[]", "{}", '{"site":[null]}'):
+            with self.subTest(value=value), patch("sys.stdin", io.StringIO(value)), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(self.module["main"](), 1)
+
+    def test_cli_reads_stdin_only(self):
+        with patch("sys.stdin", io.StringIO('{"site":[]}')), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as result:
+            runpy.run_path(str(SECURITY / "zap-summary.py"), run_name="__main__")
+        self.assertEqual(result.exception.code, 0)
+
+
+class SecretAuditTests(unittest.TestCase):
+    def git(self, *args):
+        subprocess.run(["git", *args], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        old = os.getcwd()
+        self.addCleanup(os.chdir, old)
+        os.chdir(self.tmp.name)
+        self.git("init", "-q")
+        self.git("config", "user.email", "test@example.invalid")
+        self.git("config", "user.name", "Security test")
+        Path("README.md").write_text("synthetic fixture", encoding="utf-8")
+
+    def commit(self):
+        self.git("add", "-A")
+        self.git("commit", "-qm", "fixture")
+
+    def audit(self):
+        output = io.StringIO()
+        status = 0
+        with contextlib.redirect_stdout(output):
+            try:
+                runpy.run_path(str(SECURITY / "secret-audit.py"), run_name="__main__")
+            except SystemExit as error:
+                status = error.code
+        return status, output.getvalue()
+
+    def test_clean_repo_passes_and_example_env_is_allowed(self):
+        Path(".env.example").write_text("APP_KEY=\n", encoding="utf-8")
+        Path("image.bin").write_bytes(b"\x00test")
+        Path("large.bin").write_bytes(b"\x00" * (4 * 1024 * 1024 + 1))
+        self.commit()
+        status, output = self.audit()
+        self.assertEqual(status, 0)
+        self.assertIn("current restricted paths: 0", output)
+        self.assertIn("1 oversized objects skipped", output)
+
+    def test_current_secret_and_restricted_file_fail_without_value(self):
+        fixture = "APP_KEY=base64:" + "A" * 44
+        Path(".env").write_text(fixture, encoding="utf-8")
+        self.commit()
+        status, output = self.audit()
+        self.assertEqual(status, 1)
+        self.assertIn("Current high-confidence pattern hits: 1", output)
+        self.assertIn("current restricted paths: 1", output)
+        self.assertNotIn(fixture, output)
+
+    def test_history_is_reported_without_printing_old_value(self):
+        fixture = "APP_KEY=base64:" + "B" * 44
+        Path(".env").write_text(fixture, encoding="utf-8")
+        self.commit()
+        Path(".env").unlink()
+        self.commit()
+        status, output = self.audit()
+        self.assertEqual(status, 0)
+        self.assertIn("Historical-only pattern hits: 1", output)
+        self.assertIn("historical restricted paths: 1", output)
+        self.assertNotIn(fixture, output)
+
+
+class SonarDiagnosticsTests(unittest.TestCase):
+    def run_diagnostics(self, env, responses=None):
+        output = io.StringIO()
+        with patch.dict(os.environ, env, clear=True), contextlib.redirect_stdout(output):
+            if responses is None:
+                runpy.run_path(str(SECURITY / "sonar-diagnostics.py"))
+            else:
+                with patch("urllib.request.build_opener") as opener:
+                    opener.return_value.open.side_effect = responses
+                    runpy.run_path(str(SECURITY / "sonar-diagnostics.py"))
+        return output.getvalue()
+
+    @staticmethod
+    def response(data):
+        return io.BytesIO(json.dumps(data).encode())
+
+    def test_missing_context_does_not_call_network(self):
+        with patch("urllib.request.build_opener") as opener:
+            result = self.run_diagnostics({"PR_NUMBER": "bad"})
+            opener.assert_not_called()
+        self.assertIn("not available", result)
+
+    def test_sanitized_issues_and_coverage_support_period_variants(self):
+        result = self.run_diagnostics({"PR_NUMBER": "2", "SONAR_TOKEN": "synthetic"}, [
+            self.response({"issues": [{"rule": "python:S1", "severity": "MAJOR", "component": "app.py", "line": 7, "message": "private text"}, {"rule": "bad\nvalue"}]}),
+            self.response({"components": [
+                {"path": "security/one.py", "measures": [{"metric": "new_coverage", "period": {"value": "75.0"}}]},
+                {"path": "security/two.py", "measures": [{"metric": "new_uncovered_lines", "periods": [{"value": "4"}]}]},
+                {"name": "three.py", "measures": [{"metric": "new_lines_to_cover", "value": "10"}]},
+                {"name": "empty.py", "measures": []},
+            ]}),
+        ])
+        self.assertIn("python:S1 MAJOR app.py 7", result)
+        self.assertIn("[redacted]", result)
+        self.assertIn("75.0", result)
+        self.assertIn("'new_uncovered_lines': '4'", result)
+        self.assertIn("'new_lines_to_cover': '10'", result)
+        self.assertNotIn("private text", result)
+        self.assertNotIn("synthetic", result)
+        self.assertNotIn("empty.py", result)
+
+    def test_network_and_json_failures_are_reported_without_secrets(self):
+        result = self.run_diagnostics({"PR_NUMBER": "2", "SONAR_TOKEN": "synthetic"}, [
+            OSError("private token"), io.BytesIO(b"not JSON")
+        ])
+        self.assertIn("unavailable for issues/search", result)
+        self.assertIn("unavailable for measures/component_tree", result)
+        self.assertNotIn("private token", result)
+
+    def test_redirect_handler_never_forwards_authorization(self):
+        with patch.dict(os.environ, {}, clear=True), contextlib.redirect_stdout(io.StringIO()):
+            module = runpy.run_path(str(SECURITY / "sonar-diagnostics.py"))
+        self.assertIsNone(module["NoRedirect"]().redirect_request(None, None, 302, None, None, "https://example.invalid"))
+
+
+if __name__ == "__main__":
+    unittest.main()
