@@ -2,7 +2,9 @@ name: HealthifyMe Security Pipeline
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -118,7 +120,7 @@ jobs:
         with:
           php-version: "8.4"
           extensions: mbstring, xml, curl, zip, gd, intl, pdo_mysql
-          coverage: xdebug
+          coverage: none
 
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
