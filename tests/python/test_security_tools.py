@@ -66,6 +66,7 @@ class ZapSummaryTests(unittest.TestCase):
                 {"uri": "http://127.0.0.1:8000/foods/other-fixture", "method": "GET", "param": "category"},
                 {"uri": "http://127.0.0.1:8000/unknown-private", "method": "untrusted", "param": "private-param"},
                 {"uri": "http://127.0.0.1:8000/", "method": "POST"},
+                {"uri": "http://127.0.0.1:8000/reset-password/private-fixture", "method": "POST", "param": "password"},
                 {"uri": "https://example.invalid/foods/test"},
                 {"uri": "https://127.0.0.1:8000/foods/test"},
                 {"uri": "http://[invalid"},
@@ -82,6 +83,8 @@ class ZapSummaryTests(unittest.TestCase):
         self.assertIn("rule=6-4 confidence=medium area=food method=GET parameter=category instances=2", result)
         self.assertIn("area=other method=unknown parameter=other-or-path", result)
         self.assertIn("area=home method=POST", result)
+        self.assertIn("area=other method=POST parameter=other-or-path", result)
+        self.assertNotIn("password", result)
         self.assertIn("rule=6 confidence=unknown area=public-storage", result)
         for private in ("private-fixture", "private-payload", "private-evidence", "private-param", "private-ref", "unknown-private", "example.invalid"):
             self.assertNotIn(private, result)

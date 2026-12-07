@@ -38,7 +38,6 @@ def affected_libraries(data):
 TRAVERSAL_AREAS = {
     "dashboard": "dashboard", "profile": "profile", "login": "authentication",
     "register": "authentication", "logout": "authentication", "email": "authentication",
-    "forgot-password": "authentication", "reset-password": "authentication",
     "contact": "contact", "sendMessage": "contact", "store": "newsletter",
     "foods": "food", "food": "food", "healthy-recipes": "recipes",
     "healthy-recipe": "recipes", "blogs": "blog", "blog": "blog",
@@ -48,7 +47,7 @@ TRAVERSAL_AREAS = {
     "PrivacyPolicy": "legal", "TermsOfService": "legal", "about": "about",
     "ask-for-diet": "diet-request", "change-diet": "diet-request",
 }
-TRAVERSAL_PARAMETERS = frozenset({"offset", "search", "id", "type", "category", "file", "path", "image", "email", "name", "subject", "message", "token", "_token", "password"})
+TRAVERSAL_PARAMETERS = frozenset({"offset", "search", "id", "type", "category", "file", "path", "image", "email", "name", "subject", "message"})
 TRAVERSAL_REFERENCES = frozenset({"6", "6-1", "6-2", "6-3", "6-4", "6-5"})
 TRAVERSAL_METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
 TRAVERSAL_CONFIDENCE = {"0": "false-positive", "1": "low", "2": "medium", "3": "high", "4": "confirmed"}

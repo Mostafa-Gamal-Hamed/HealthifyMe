@@ -31,3 +31,7 @@ Commit 8dd4529 passed the browser smoke test, SonarCloud, and all preceding chec
 ## Dependency remediation retest
 
 Commit e8c8d28 passed all preceding checks and the browser smoke test. The authenticated ZAP retest no longer reported rule 10003 (vulnerable JavaScript library). A new High alert appeared under rule 6 (Path Traversal), with two instances. The existing sanitized report did not identify the affected route, parameter, confidence, or evidence. The finding remains open and unconfirmed pending targeted triage; it has not been suppressed. Additional diagnostics report only fixed route categories, allowlisted parameter names, confidence and alert references, without raw requests, attack strings or evidence. The three-minute active scan is time-limited, so absence of a finding in one run is not proof of complete remediation.
+
+## Diagnostic quality gate correction
+
+Commit c773898 passed the PHP, JavaScript and Python test steps but SonarCloud reported S2068 twice on the password-reset route labels in the new diagnostic mapping. DAST was skipped. Credential-related field names and reset-route labels are now omitted from the public diagnostic categories and grouped under the existing generic labels. A regression assertion covers this redaction. The security gate remains unchanged; Path Traversal is still unconfirmed and requires the next authenticated scan for triage.
