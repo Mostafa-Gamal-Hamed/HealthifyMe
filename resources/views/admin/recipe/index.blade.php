@@ -38,9 +38,9 @@
                                     <td scope="row">{{ $recipe->id }}</td>
                                     <td>{{ $recipe->title }}</td>
                                     <td>
-                                        <span class="text" data-featherlight="<p>{{ $recipe->description }}</p>"
+                                        <span class="text" 
                                             style="cursor: pointer;">
-                                            {!! Str::limit($recipe->description, 250, '....') !!}
+                                            {{ Str::limit(strip_tags($recipe->description), 250, '....') }}
                                         </span>
                                     </td>
                                     <td>{{ $recipe->calories }}</td>
@@ -113,10 +113,9 @@
                                     var created_at = new Date(recipe.created_at);
                                     var createdAt = created_at.toLocaleDateString('en-GB');
 
-                                    var data = `data-featherlight='<p>${recipe.description}</p>'`;
                                     var description = `
-                                        <span class="text" ${data} style="cursor: pointer;">
-                                            ${recipe.description.length > 50 ? recipe.description.substring(0, 50) + '....' : recipe.description}
+                                        <span class="text" style="cursor: pointer;">
+                                            ${escapeHtml(recipe.description.length > 50 ? recipe.description.substring(0, 50) + '....' : recipe.description)}
                                         </span>
                                     `;
 
@@ -130,10 +129,10 @@
                                     body.append(`
                                         <tr>
                                             <td scope="row">${recipe.id}</td>
-                                            <td>${recipe.title}</td>
+                                            <td>${escapeHtml(recipe.title)}</td>
                                             <td>${description}</td>
-                                            <td>${recipe.calories}</td>
-                                            <td>${status}</td>
+                                            <td>${escapeHtml(recipe.calories)}</td>
+                                            <td>${escapeHtml(status)}</td>
                                             <td>${createdAt}</td>
                                             <td>
                                                 <x-EditShow url="${show}" class="info"

@@ -39,14 +39,15 @@
                                     <td>{{ $blog->title }}</td>
                                     <td>{{ $blog->slug }}</td>
                                     <td>
-                                        <span data-featherlight="{{ '<p>' . e($blog->desc) . '</p>' }}"
+                                        <span 
                                             style="cursor: pointer;">
                                             {{ Str::limit(strip_tags($blog->desc), 40, '...') }}
                                         </span>
                                     </td>
                                     <td>
                                         <img src="{{ $blog->image ? asset("storage/$blog->image") : asset('images/modern_logo.png') }}"
-                                            data-featherlight="<img src='{{ $blog->image ? asset("storage/$blog->image") : asset('images/modern_logo.png') }}' width='300px' alt='Blog'>"
+
+                                    storage/$blog->image") : asset('images/modern_logo.png') }}' width='300px' alt='Blog'>"
                                             style="cursor: pointer;" class="rounded-circle" width="80px" alt="Blog Image">
                                     </td>
                                     <td>{{ $blog->created_at->format('d-m-Y') }}</td>
@@ -117,16 +118,15 @@
                             var created_at = new Date(blog.created_at);
                             var createdAt = created_at.toLocaleDateString('en-GB');
 
-                            var data = `data-featherlight='<p>${blog.desc}</p>'`;
                             var description = `
-                                <span ${data} style="cursor: pointer;">
-                                    ${blog.desc.length > 50 ? blog.desc.substring(0, 50) + '....' : blog.desc}
+                                <span style="cursor: pointer;">
+                                    ${escapeHtml(blog.desc.length > 50 ? blog.desc.substring(0, 50) + '....' : blog.desc)}
                                 </span>
                             `;
 
                             var image = `
-                                <img src="${blog.image ? '{{ asset('storage') }}/' + blog.image : '{{ asset('images/modern_logo.png') }}'}"
-                                    data-featherlight="<img src='${blog.image ? '{{ asset('storage') }}/' + blog.image : '{{ asset('images/modern_logo.png') }}'}' width='300px' alt='Blog'>"
+                                <img src="${escapeHtml(blog.image ? '{{ asset('storage') }}/' + blog.image : '{{ asset('images/modern_logo.png') }}')}"
+
                                     style="cursor: pointer;" class="img-fluid rounded-circle" width="80px" alt="Blog">
                             `;
 
@@ -137,8 +137,8 @@
                             body.append(`
                                 <tr>
                                     <td scope="row">${blog.id}</td>
-                                    <td>${blog.title}</td>
-                                    <td>${blog.slug}</td>
+                                    <td>${escapeHtml(blog.title)}</td>
+                                    <td>${escapeHtml(blog.slug)}</td>
                                     <td>${description}</td>
                                     <td>${image}</td>
                                     <td>${createdAt}</td>

@@ -94,7 +94,7 @@
                                 var createdAt = created_at.toLocaleDateString('en-GB');
 
                                 var askClass = request.ask === 'ask' ? 'primary' : 'warning text-dark';
-                                var askLabel = `<span class="badge bg-${askClass}">${request.ask}</span>`;
+                                var askLabel = `<span class="badge bg-${askClass}">${escapeHtml(request.ask)}</span>`;
 
                                 var approved = request.accept == 0 ? 'no' : 'yes';
 
@@ -105,7 +105,7 @@
                                     <tr>
                                         <td scope="row">${request.id}</td>
                                         <td>${askLabel}</td>
-                                        <td>${request.user.firstName}</td>
+                                        <td>${escapeHtml(request.user.firstName)}</td>
                                         <td>${approved}</td>
                                         <td>${createdAt}</td>
                                         <td>

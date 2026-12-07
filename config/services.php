@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'contact' => [
+        'recipient' => env('CONTACT_RECIPIENT'),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],

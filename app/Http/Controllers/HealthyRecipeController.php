@@ -33,7 +33,7 @@ class HealthyRecipeController extends Controller
         $offset  = $request->input('offset', 0);
         $limit   = 9;
 
-        $category = RecipeCategory::where("name", $category)->first();
+        $category = RecipeCategory::where("name", $category)->firstOrFail();
         $recipes  = HealthyRecipe::where("recipe_category_id", $category->id)->with(['category', 'user'])->latest()->skip($offset)
         ->take($limit)->get()->map(function($recipe) {
             $recipe->images = json_decode($recipe->images, true);

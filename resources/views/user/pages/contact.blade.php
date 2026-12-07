@@ -180,12 +180,6 @@
                                 @enderror
                             </div>
 
-                            <div class="mb-4">
-                                <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
-                                @error('g-recaptcha-response')
-                                    <div class="error">{{ $message }}</div>
-                                @enderror
-                            </div>
 
                             <div class="d-grid">
                                 <button type="submit" class="btn btn-primary btn-submit py-3">
@@ -252,7 +246,6 @@
 
 @section('script')
     <script src="{{ asset('js/jquery.validate.js') }}"></script>
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <script>
         $(document).ready(function() {
             // Form Validation
@@ -286,9 +279,6 @@
                         required: true,
                         minlength: 10,
                         maxlength: 1000
-                    },
-                    'g-recaptcha-response': {
-                        required: true
                     }
                 },
                 messages: {
@@ -309,9 +299,6 @@
                         required: "Please enter your message",
                         minlength: "Message must be at least 10 characters",
                         maxlength: "Message cannot exceed 1000 characters"
-                    },
-                    'g-recaptcha-response': {
-                        required: "Please complete the reCAPTCHA verification"
                     }
                 },
                 submitHandler: function(form) {

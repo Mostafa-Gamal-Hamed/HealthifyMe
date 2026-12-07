@@ -23,13 +23,13 @@ class DietRequest extends FormRequest
     {
         return [
             "name"        => "required|string|min:3|max:255",
-            "description" => "required|string",
+            "description" => "required|string|max:50000",
             "calories"    => "required|string",
             "protein"     => "nullable|numeric",
             "carbs"       => "nullable|numeric",
             "fat"         => "nullable|numeric",
             "workouts"    => "required|string",
-            "image"       => "nullable|image|mimes:png,jpg,jpeg,gif",
+            "image"       => "nullable|image|mimes:png,jpg,jpeg,gif|max:5120",
         ];
     }
 }

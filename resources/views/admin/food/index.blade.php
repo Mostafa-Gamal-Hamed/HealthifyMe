@@ -42,7 +42,8 @@
                                     <td>{{ $food->category->name }}</td>
                                     <td>
                                         <img src="{{ asset("storage/$food->image") }}"
-                                            data-featherlight="<img src='{{ asset("storage/$food->image") }}' width='300px'>"
+
+                                    storage/$food->image") }}' width='300px'>"
                                             class="img-fluid rounded-circle" width="80" style="cursor: pointer;"
                                             alt="Food">
                                     </td>
@@ -115,12 +116,12 @@
                             tbody.append(`
                             <tr>
                                 <td>${food.id}</td>
-                                <td>${food.name}</td>
-                                <td>${food.category.name}</td>
+                                <td>${escapeHtml(food.name)}</td>
+                                <td>${escapeHtml(food.category.name)}</td>
                                 <td>
-                                    <img src="{{ asset('storage') }}/${food.image}"
-                                            data-featherlight="<img src='{{ asset('storage') }}/${food.image}' width='300px'>"
-                                            class="img-fluid rounded-circle" width="80" style="cursor: pointer;" alt="Food">
+                                    <img src="{{ asset('storage') }}/${escapeHtml(food.image)}"
+
+                                    class="img-fluid rounded-circle" width="80" style="cursor: pointer;" alt="Food">
                                 </td>
                                 <td>${createdAt}</td>
                                 <td>${updatedAt}</td>

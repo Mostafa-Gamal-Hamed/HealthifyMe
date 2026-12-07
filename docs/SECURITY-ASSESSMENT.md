@@ -10,8 +10,8 @@
 
 ## Current review
 
-The portfolio changes introduce additional authorization and seeder regression tests, baseline headers and documentation. Their results must be verified by the new CI run. Do not treat the previous test count as the current count.
+The portfolio changes introduce additional authorization and seeder regression tests, baseline headers, rich-text sanitization, context-aware encoding in selected templates and bounded contact requests. The earlier portfolio CI run executed 42 tests, with one failure caused by an interactive production seeding prompt. The test was corrected to exercise the environment guard directly; a new CI run is required. The prior authenticated DAST run completed its requestor, spider, active scan, passive wait and report stages before returning the configured failure. CSP remains report-only. Do not treat the previous test count as the current count.
 
 ## Release criteria
 
-All required checks pass, findings are reviewed and validated, any accepted residual risk is explicitly recorded, raw scan output and credentials remain private, and the demo starts with synthetic data only. Review CSP and external scripts, role-specific access, uploads, input validation, and sensitive data handling. The project is not a full security assessment or production approval.
+All required checks pass, findings are reviewed and validated, any accepted residual risk is explicitly recorded, raw scan output and credentials remain private, and the demo starts with synthetic data only. Complete CSP migration and browser smoke tests; review external scripts, role-specific access, uploads, input validation, and sensitive data handling. The project is not a full security assessment or production approval.

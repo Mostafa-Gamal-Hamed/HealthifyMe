@@ -137,7 +137,7 @@
                                     <div class="card-body">
                                         <h5 class="card-title text-center"><strong>{{ $blog->title }}</strong></h5>
                                         <p class="text-end text-muted p-0">{{ $blog->created_at->diffForHumans() }}</p>
-                                        <p class="card-text mb-2">{!! Str::limit($blog->desc, 100) !!}</p>
+                                        <p class="card-text mb-2">{{ Str::limit(strip_tags($blog->desc), 100) }}</p>
                                         <a href="{{ route('blog.show', $blog->id) }}"
                                             class="btn btn-outline-success px-5">Read</a>
                                     </div>

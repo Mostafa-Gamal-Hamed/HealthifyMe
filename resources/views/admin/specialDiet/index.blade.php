@@ -36,7 +36,7 @@
                                     <td scope="row">{{ $diet->id }}</td>
                                     <td>{{ $diet->name }}</td>
                                     <td>
-                                        <span data-featherlight="<p>{{ $diet->description }}</p>" style="cursor: pointer;">
+                                        <span  style="cursor: pointer;">
                                             {{ Str::limit($diet->description, 50, '....') }}
                                         </span>
                                     </td>
@@ -110,25 +110,24 @@
                                     var created_at = new Date(diet.created_at);
                                     var createdAt  = created_at.toLocaleDateString('en-GB');
 
-                                    var data = `data-featherlight='<p>${diet.description}</p>'`;
                                     var description = `
-                                        <span ${data} style="cursor: pointer;">
-                                            ${diet.description.length > 50 ? diet.description.substring(0, 50) + '....' : diet.description}
+                                        <span style="cursor: pointer;">
+                                            ${escapeHtml(diet.description.length > 50 ? diet.description.substring(0, 50) + '....' : diet.description)}
                                         </span>
                                     `;
 
                                     var userName = `
-                                        <a href="{{ route('admin.user.show', "$diet->user_id") }}" class="nav-link">
-                                            {{ $diet->user->firstName }}
+                                        <a href="{{ url('user') }}/${diet.user_id}" class="nav-link">
+                                            ${escapeHtml(diet.user?.firstName ?? '')}
                                         </a>
                                     `;
 
                                     body.append(`
                                         <tr>
                                             <td scope="row">${diet.id}</td>
-                                            <td>${diet.name}</td>
+                                            <td>${escapeHtml(diet.name)}</td>
                                             <td>${description}</td>
-                                            <td>${diet.calories}</td>
+                                            <td>${escapeHtml(diet.calories)}</td>
                                             <td>${userName}</td>
                                             <td>${createdAt}</td>
                                             <td>

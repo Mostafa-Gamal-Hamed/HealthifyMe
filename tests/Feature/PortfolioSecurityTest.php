@@ -62,7 +62,7 @@ class PortfolioSecurityTest extends TestCase
         $this->app->instance('env', 'production');
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Demo accounts are restricted to local and testing environments.');
-        $this->seed(UserSeeder::class);
+        (new UserSeeder())->run();
     }
 
     public function test_demo_seeder_requires_explicit_password(): void

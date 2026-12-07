@@ -24,6 +24,7 @@
 
     {{-- jQuery --}}
     <script src="{{ asset('js/jQuery.js') }}"></script>
+    <script src="{{ asset('js/safe-render.js') }}"></script>
     @yield('jquery')
 
     {{-- SweetAlert --}}

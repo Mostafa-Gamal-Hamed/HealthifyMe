@@ -29,11 +29,11 @@ flowchart TD
     GATE --> MERGE[Merge eligible when all checks pass]
 ```
 
-The DAST automation plan intentionally fails on Medium or higher alerts. Previous training runs demonstrated that policy; remediation and final verification are required before release. A green automated scan is not evidence that all vulnerabilities are absent.
+The DAST automation plan intentionally fails on Medium or higher alerts. Previous training runs demonstrated that policy; remediation and final verification are required before release. The current CSP is report-only, not enforcement; legacy browser behavior must be validated before enabling a strict policy. A green automated scan is not evidence that all vulnerabilities are absent.
 
 ## Local setup
 
-Use PHP 8.4 (as in CI), Composer, MySQL and a disposable local database. Node.js/npm are required if rebuilding frontend assets.
+Use PHP 8.4 (as in CI), Composer, MySQL and a disposable local database. Node.js/npm are required if rebuilding frontend assets. The contact form stores local demo messages; configure CONTACT_RECIPIENT only with a mailbox you control if notifications are needed.
 
 1. Clone the repository and check out the branch to review.
 2. Run `composer install`.

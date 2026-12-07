@@ -40,7 +40,7 @@
                                     <td>{{ $message->email }}</td>
                                     <td>{{ $message->subject }}</td>
                                     <td>
-                                        <span data-featherlight="<p>{{ $message->message }}</p>"
+                                        <span 
                                             style="cursor: pointer;">
                                             {{ Str::limit($message->message, 30, '...') }}
                                         </span>
@@ -114,14 +114,14 @@
                             var createdAt  = created_at.toLocaleDateString('en-GB');
 
                             if (email.status === 'unread') {
-                                var status = `<span class="badge rounded-pill py-2 text-dark bg-warning">${email.status}</span>`;
+                                var status = `<span class="badge rounded-pill py-2 text-dark bg-warning">${escapeHtml(email.status)}</span>`;
                             } else {
-                                var status = `<span class="badge rounded-pill py-2 text-dark">${email.status}</span>`;
+                                var status = `<span class="badge rounded-pill py-2 text-dark">${escapeHtml(email.status)}</span>`;
                             }
 
                             var message = `
-                                <span data-featherlight="<p>${email.message}</p>" style="cursor: pointer;">
-                                    ${email.message.length > 50 ? email.message.substring(0, 50) + '....' : email.message}
+                                <span  style="cursor: pointer;">
+                                    ${escapeHtml(email.message.length > 50 ? email.message.substring(0, 50) + '....' : email.message)}
                                 </span>
                             `;
 
@@ -131,9 +131,9 @@
                             body.append(`
                                 <tr>
                                     <td>${email.id}</td>
-                                    <td>${email.name}</td>
-                                    <td>${email.email}</td>
-                                    <td>${email.subject}</td>
+                                    <td>${escapeHtml(email.name)}</td>
+                                    <td>${escapeHtml(email.email)}</td>
+                                    <td>${escapeHtml(email.subject)}</td>
                                     <td>${message}</td>
                                     <td>${status}</td>
                                     <td>${createdAt}</td>

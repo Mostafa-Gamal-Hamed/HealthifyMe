@@ -137,7 +137,7 @@ Route::controller(ContactController::class)->group(function () {
     // Create
     Route::get('contact', 'create')->name("contact.create");
     // Store
-    Route::post('sendMessage', 'store')->name("contact.store");
+    Route::post('sendMessage', 'store')->middleware('throttle:5,1')->name("contact.store");
     // Delete
     Route::delete('deleteMessage/{id}', 'destroy')->name("contact.delete");
     // Delete all
@@ -150,7 +150,7 @@ Route::get('about', function () {
 });
 
 // Newsletter
-Route::post('/store', [NewsletterController::class, 'store'])->name('newsletter.store');
+Route::post('/store', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');
 
 // Privacy Policy
 Route::get('PrivacyPolicy', function () {

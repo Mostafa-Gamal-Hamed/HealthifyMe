@@ -20,7 +20,9 @@ class ContactController extends Controller
         $contact = Contact::create($request->validated());
 
         // Received email
-        Mail::to("healthifyme@healthifyme.top")->send(new ReceivedMessage($contact));
+        if ($recipient = config('services.contact.recipient')) {
+            Mail::to($recipient)->send(new ReceivedMessage($contact));
+        }
 
         return redirect()->back()->with(["success" => "Message sent successfully"]);
     }

@@ -80,19 +80,19 @@
 
                                 return `
                                     <div class="card col-3" style="width: 18rem;">
-                                        <img src="${firstImage}" class="card-img-top"
-                                        style="width:100%; height:200px; object-fit: cover;" alt="${recipe.title}">
+                                        <img src="${escapeHtml(firstImage)}" class="card-img-top"
+                                        style="width:100%; height:200px; object-fit: cover;" alt="${escapeHtml(recipe.title)}">
                                         <div class="card-body d-flex flex-column">
                                             <span class="badge bg-secondary mb-2 align-self-start">
-                                                ${recipe.category?.name || 'Uncategorized'}
+                                                ${escapeHtml(recipe.category?.name || 'Uncategorized')}
                                             </span>
                                             <h5 class="card-title">
                                                 <a href="${showRoute}/${recipe.id}" class="text-decoration-underline">
-                                                    ${recipe.title}
+                                                    ${escapeHtml(recipe.title)}
                                                 </a>
                                             </h5>
                                             <p class="card-text text-muted mt-auto">
-                                                By ${recipe.user?.firstName || ''} ${recipe.user?.lastName || ''}
+                                                By ${escapeHtml(recipe.user?.firstName || '')} ${escapeHtml(recipe.user?.lastName || '')}
                                             </p>
                                         </div>
                                     </div>`;

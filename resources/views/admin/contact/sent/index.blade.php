@@ -36,7 +36,7 @@
                                     <td scope="row">{{ $message->id }}</td>
                                     <td>{{ $message->email }}</td>
                                     <td>
-                                        <span data-featherlight="<p>{{ $message->message }}</p>" style="cursor: pointer;">
+                                        <span  style="cursor: pointer;">
                                             {{ Str::limit($message->message, 30, '...') }}
                                         </span>
                                     </td>
@@ -104,12 +104,12 @@
                                 var createdAt = created_at.toLocaleDateString('en-GB');
 
                                 var message = `
-                                    <span data-featherlight="<p>${email.message}</p>" style="cursor: pointer;">
-                                        ${email.message.length > 50 ? email.message.substring(0, 50) + '....' : email.message}
+                                    <span  style="cursor: pointer;">
+                                        ${escapeHtml(email.message.length > 50 ? email.message.substring(0, 50) + '....' : email.message)}
                                     </span>
                                 `;
 
-                                var sender = `${email.user.firstName} ${email.user.lastName}`;
+                                var sender = `${escapeHtml(email.user.firstName)} ${escapeHtml(email.user.lastName)}`;
 
                                 var show   = `{{ route('admin.sentMessage.show', '') }}/${email.id}`;
                                 var remove = `{{ route('admin.sentMessage.delete', '') }}/${email.id}`;
@@ -117,7 +117,7 @@
                                 body.append(`
                                     <tr>
                                         <td>${email.id}</td>
-                                        <td>${email.email}</td>
+                                        <td>${escapeHtml(email.email)}</td>
                                         <td>${message}</td>
                                         <td>${sender}</td>
                                         <td>${email.contact_id}</td>
