@@ -59,9 +59,9 @@ jobs:
     context: "http://127.0.0.1:8000"
     user: "ZAP Test User"
     maxRuleDurationInMins: 3
-    maxScanDurationInMins: 3
+    maxScanDurationInMins: 8
     handleAntiCSRFTokens: true
-    threadPerHost: 2
+    threadPerHost: 1
 
 - type: passiveScan-wait
   parameters:
@@ -77,7 +77,7 @@ jobs:
 
 - type: report
   parameters:
-    template: traditional-json
+    template: traditional-json-plus
     reportDir: '/zap/wrk'
     reportFile: HealthifyMe-DAST-Summary.json
     reportTitle: HealthifyMe DAST Rule Summary

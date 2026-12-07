@@ -60,6 +60,28 @@ TRAVERSAL_REFERENCES = frozenset({"6", "6-1", "6-2", "6-3", "6-4", "6-5"})
 TRAVERSAL_METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
 TRAVERSAL_CONFIDENCE = {"0": "false-positive", "1": "low", "2": "medium", "3": "high", "4": "confirmed"}
 
+def response_status(instance):
+    # Only return a valid HTTP status number, never headers or response content.
+    header = instance.get("response-header")
+    if not isinstance(header, str):
+        return "unknown"
+    first_line = header.replace("\\r\\n", "\n").replace("\\n", "\n").splitlines()
+    parts = first_line[0].split() if first_line else []
+    if len(parts) < 2 or not parts[0].startswith("HTTP/"):
+        return "unknown"
+    status = parts[1]
+    return status if len(status) == 3 and status.isascii() and status.isdigit() and 100 <= int(status) <= 599 else "unknown"
+
+def response_kind(instance):
+    body = instance.get("response-body")
+    if not isinstance(body, str) or not body:
+        return "unavailable"
+    if all(marker in body for marker in ('name="firstName"', 'name="lastName"', 'name="target"')):
+        return "profile-form-markers"
+    if 'name="email"' in body and 'name="_token"' in body:
+        return "form-markers"
+    return "other"
+
 def traversal_details(data):
     details = collections.Counter()
     for site in data.get("site", []):
@@ -91,7 +113,7 @@ def traversal_details(data):
                 evidence_status = "present" if isinstance(evidence, str) and evidence.strip() else "absent"
                 method = instance.get("method")
                 method = method if isinstance(method, str) and method in TRAVERSAL_METHODS else "unknown"
-                details[(reference, confidence, area, method, parameter, evidence_status)] += 1
+                details[(reference, confidence, area, method, parameter, evidence_status, response_status(instance), response_kind(instance))] += 1
     return details
 
 def summarize(data):
@@ -125,8 +147,8 @@ def main():
         print(f"{LABELS[risk]} | Rule {rule} | Instances {count}")
     for asset in libraries:
         print(f"Vulnerable library candidate: {asset}")
-    for (reference, confidence, area, method, parameter, evidence_status), count in sorted(traversal.items()):
-        print(f"Path traversal diagnostic: rule={reference} confidence={confidence} area={area} method={method} parameter={parameter} instances={count} evidence={evidence_status}")
+    for (reference, confidence, area, method, parameter, evidence_status, status, kind), count in sorted(traversal.items()):
+        print(f"Path traversal diagnostic: rule={reference} confidence={confidence} area={area} method={method} parameter={parameter} instances={count} evidence={evidence_status} response_status={status} response_kind={kind}")
     print(f"Total distinct risk/rule pairs: {len(counts)}")
     return 0
 

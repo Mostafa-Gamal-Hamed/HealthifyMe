@@ -107,6 +107,26 @@ class ZapSummaryTests(unittest.TestCase):
         self.assertIn("area=profile-other method=POST parameter=other-or-path", result)
         self.assertNotIn("private", result)
 
+    def test_response_metadata_is_sanitized(self):
+        fixture = {"site": [{"alerts": [{"pluginid": "6", "alertRef": "6-5", "confidence": "1", "riskcode": "3", "instances": [
+            {"uri": "http://127.0.0.1:8000/profile/diet", "method": "POST", "param": "target",
+             "response-header": "HTTP/1.1 200 OK\r\nSet-Cookie: private-fixture\r\n",
+             "response-body": '<input name="firstName"><input name="lastName"><select name="target">private-body</select>'},
+            {"uri": "http://127.0.0.1:8000/profile/update", "method": "POST", "param": "lastName",
+             "response-header": "HTTP/1.1 302 Found\\r\\nLocation: private-location",
+             "response-body": '<input name="email"><input name="_token">private-content'},
+            {"uri": "http://127.0.0.1:8000/profile/diet", "method": "POST", "param": "gender",
+             "response-header": "invalid private-header", "response-body": "private-text"},
+        ]}]}]}
+        output = io.StringIO()
+        with patch("sys.stdin", io.StringIO(json.dumps(fixture))), contextlib.redirect_stdout(output):
+            self.assertEqual(self.module["main"](), 0)
+        result = output.getvalue()
+        self.assertIn("response_status=200 response_kind=profile-form-markers", result)
+        self.assertIn("response_status=302 response_kind=form-markers", result)
+        self.assertIn("response_status=unknown response_kind=other", result)
+        self.assertNotIn("private", result)
+
     def test_invalid_reports_fail_closed(self):
         for value in ("not-json", "[]", "{}", '{"site":[null]}'):
             with self.subTest(value=value), patch("sys.stdin", io.StringIO(value)), contextlib.redirect_stdout(io.StringIO()):
