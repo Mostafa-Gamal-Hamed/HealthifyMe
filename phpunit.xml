@@ -15,6 +15,7 @@
     <source>
         <include>
             <directory>app</directory>
+            <directory>database/seeders</directory>
         </include>
     </source>
     <php>

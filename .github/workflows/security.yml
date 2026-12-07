@@ -42,7 +42,7 @@ jobs:
           php artisan key:generate --force
 
       - name: Run PHPUnit Tests
-        run: php artisan test
+        run: vendor/bin/phpunit --coverage-clover=coverage.xml
 
       - name: SonarQube Scan
         if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
@@ -109,7 +109,7 @@ jobs:
         with:
           php-version: "8.4"
           extensions: mbstring, xml, curl, zip, gd, intl, pdo_mysql
-          coverage: none
+          coverage: xdebug
 
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
