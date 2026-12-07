@@ -1,0 +1,98 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PathTraversalTriageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private string $fixture;
+    private string $marker;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->fixture = tempnam(sys_get_temp_dir(), 'healthifyme-fixture-');
+        $this->marker = bin2hex(random_bytes(32));
+        file_put_contents($this->fixture, $this->marker);
+    }
+
+    protected function tearDown(): void
+    {
+        if (isset($this->fixture)) {
+            unlink($this->fixture);
+        }
+        parent::tearDown();
+    }
+
+    public function test_newsletter_rejects_file_path_and_still_accepts_valid_email(): void
+    {
+        $this->postJson(route('newsletter.store'), ['email' => $this->fixture])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email')
+            ->assertDontSee($this->marker, false);
+        $this->assertDatabaseCount('newsletters', 0);
+
+        $this->from('/')->post(route('newsletter.store'), ['email' => 'subscriber@example.test'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/');
+        $this->assertDatabaseHas('newsletters', ['email' => 'subscriber@example.test']);
+    }
+
+    public function test_profile_email_rejects_file_path_without_changing_account(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->patchJson(route('profile.update'), [
+            'firstName' => $user->firstName,
+            'lastName' => $user->lastName,
+            'email' => $this->fixture,
+        ])->assertUnprocessable()->assertJsonValidationErrors('email')
+            ->assertDontSee($this->marker, false);
+        $this->assertSame($user->email, $user->fresh()->email);
+    }
+
+    public function test_profile_name_is_plain_data_not_a_file_reference(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->patch(route('profile.update'), [
+            'firstName' => $this->fixture,
+            'lastName' => 'Demo',
+            'email' => $user->email,
+        ])->assertSessionHasNoErrors()->assertRedirect(route('profile.edit'))
+            ->assertDontSee($this->marker, false);
+        $this->assertSame($this->fixture, $user->fresh()->firstName);
+        $this->get(route('profile.edit'))->assertOk()->assertDontSee($this->marker, false);
+    }
+
+    public function test_diet_text_is_stored_as_data_and_cannot_change_owner(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+
+        $this->actingAs($user)->patch(route('profile.diet'), [
+            'age' => 30,
+            'weight' => 70,
+            'height' => 170,
+            'gender' => 'male',
+            'activity_level' => 'moderate',
+            'workout_hours_per_week' => 2,
+            'bodyFat' => 20,
+            'bodyWater' => 55,
+            'target' => 'weight stabilization',
+            'diseases' => $this->fixture,
+            'treatment' => 'Synthetic text only',
+            'user_id' => $other->id,
+        ])->assertSessionHasNoErrors()->assertRedirect(route('profile.edit'))
+            ->assertDontSee($this->marker, false);
+        $this->assertDatabaseHas('diet_infos', [
+            'user_id' => $user->id,
+            'diseases' => $this->fixture,
+        ]);
+        $this->assertDatabaseMissing('diet_infos', ['user_id' => $other->id]);
+        $this->get(route('profile.edit'))->assertOk()->assertDontSee($this->marker, false);
+    }
+}
