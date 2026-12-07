@@ -19,3 +19,7 @@ All required checks pass, findings are reviewed and validated, any accepted resi
 ## Verification update
 
 The enforced-CSP revision passed 58 PHPUnit tests (234 assertions) and the limited secret screening (834 text blobs). The SonarCloud gate failed on new-code coverage and security rating, so browser and DAST verification were skipped. JavaScript coverage tests, additional diagnostics and per-run disposable database credentials are now being introduced. Their results remain pending. A GitGuardian alert refers to a historical workflow commit; the current and historical credentials require independent triage. No gate thresholds were lowered.
+
+## Quality gate and browser verification update
+
+Commit c9da110 passed the SonarCloud Quality Gate with 97.9% new-code coverage, zero new issues and zero security hotspots. PHP, JavaScript and Python tests passed. Browser smoke completed the selected functional interactions but failed its final check (11 CSP log entries, one JavaScript exception). The subsequent changes extract the bundled SweetAlert stylesheet to a local CSS asset and remove unused admin template initializers that target absent elements. Browser and authenticated DAST revalidation remain required. No CSP relaxation or alert suppression is used.

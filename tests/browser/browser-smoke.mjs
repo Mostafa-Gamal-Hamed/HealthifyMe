@@ -27,6 +27,23 @@ let sequence = 0;
 const pending = new Map();
 const violations = new Set();
 const exceptions = new Set();
+const diagnosticEntries = new Set();
+let currentPage = '/';
+const knownRoutes = new Set(['/', '/contact', '/login', '/dashboard', '/profile/edit', '/users']);
+const directivePattern = /\b(?:default-src|script-src(?:-elem|-attr)?|style-src(?:-elem|-attr)?|img-src|font-src|frame-src|connect-src|worker-src|media-src|object-src|form-action|base-uri|frame-ancestors)\b/g;
+function safeLine(value) {
+    return Number.isSafeInteger(value) && value >= 0 && value < 1000000 ? String(value + 1) : 'unknown';
+}
+function safeSource(value) {
+    try {
+        const url = new URL(value, base);
+        if (url.origin !== base) return 'external-or-inline';
+        if (knownRoutes.has(url.pathname)) return url.pathname;
+        // Limit diagnostics to local, static code assets; never emit query strings.
+        if (/^\/(?:js|css|admin\/(?:js|css|lib)|build\/assets)\/[A-Za-z0-9_./-]+\.(?:js|css|mjs)$/.test(url.pathname)) return url.pathname;
+    } catch {}
+    return '[redacted]';
+}
 try {
     const port = await poll(async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0], 'Browser did not start');
     const target = await poll(async () => (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find(item => item.type === 'page'), 'No page target');
@@ -38,8 +55,33 @@ try {
             const handler = pending.get(msg.id); pending.delete(msg.id);
             if (msg.error) handler.reject(new Error('CDP command failed')); else handler.resolve(msg.result);
         }
-        if (msg.method === 'Log.entryAdded' && /content security policy/i.test(msg.params.entry.text)) violations.add(msg.params.entry.text);
-        if (msg.method === 'Runtime.exceptionThrown') exceptions.add(msg.params.exceptionDetails.text);
+        if (msg.method === 'Log.entryAdded' && /content security policy/i.test(msg.params.entry.text)) {
+            const entry = msg.params.entry;
+            violations.add(entry.text);
+            const directives = [...new Set(entry.text.match(directivePattern) || [])].join(',') || 'unknown';
+            diagnosticEntries.add('CSP | page=' + currentPage + ' | directive=' + directives + ' | source=' + safeSource(entry.url) + ' | line=' + safeLine(entry.lineNumber));
+        }
+        if (msg.method === 'Runtime.exceptionThrown') {
+            const detail = msg.params.exceptionDetails;
+            exceptions.add(detail.text);
+            const frame = detail.stackTrace?.callFrames?.[0];
+            const type = ['TypeError', 'ReferenceError', 'SyntaxError', 'RangeError', 'Error'].includes(detail.exception?.className) ? detail.exception.className : 'Unknown';
+            diagnosticEntries.add('JS | page=' + currentPage + ' | type=' + type + ' | source=' + safeSource(frame?.url || detail.url) + ' | line=' + safeLine(frame?.lineNumber ?? detail.lineNumber));
+        }
+        if (msg.method === 'Audits.issueAdded') {
+            const issue = msg.params.issue.details?.contentSecurityPolicyIssueDetails;
+            if (issue && !issue.isReportOnly) {
+                const directive = (issue.violatedDirective || '').match(directivePattern)?.[0] || 'unknown';
+                const location = issue.sourceCodeLocation;
+                diagnosticEntries.add('CSP audit | page=' + currentPage + ' | directive=' + directive + ' | source=' + safeSource(location?.url) + ' | line=' + safeLine(location?.lineNumber) + ' | blocked=' + safeSource(issue.blockedURL));
+            }
+        }
+        if (msg.method === 'Page.frameNavigated' && !msg.params.frame.parentId) {
+            try {
+                const url = new URL(msg.params.frame.url);
+                currentPage = url.origin === base && knownRoutes.has(url.pathname) ? url.pathname : '[other]';
+            } catch { currentPage = '[other]'; }
+        }
     });
     function cdp(method, params = {}) {
         return new Promise((resolve, reject) => {
@@ -49,7 +91,7 @@ try {
             setTimeout(() => { if (pending.delete(id)) reject(new Error('CDP timeout')); }, 10000).unref();
         });
     }
-    await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Log.enable'); await cdp('Network.enable');
+    await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Log.enable'); await cdp('Network.enable'); await cdp('Audits.enable');
     // Only synthetic local traffic; third-party requests are excluded from this smoke test.
     await cdp('Network.setBlockedURLs', {urls: ['https://*']});
     async function evaluate(expression) {
@@ -111,6 +153,7 @@ try {
     }
     console.log('Browser smoke passed: public pages, login, dashboard, profile dialog, logout, admin search and status confirmation.');
 } catch {
+    for (const entry of [...diagnosticEntries].slice(0, 40)) console.error(entry);
     console.error('Browser smoke failed during: ' + phase + '. No sensitive browser data was logged.');
     process.exitCode = 1;
 } finally {
