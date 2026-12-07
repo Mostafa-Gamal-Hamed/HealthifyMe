@@ -27,3 +27,7 @@ Commit c9da110 passed the SonarCloud Quality Gate with 97.9% new-code coverage, 
 ## Authenticated scan update
 
 Commit 8dd4529 passed the browser smoke test, SonarCloud, and all preceding checks. The authenticated ZAP scan completed and reported one High finding (rule 10003, vulnerable JavaScript library) and no Medium findings in its sanitized summary. The specific library was not identified by that summary. Source review independently identified an outdated jQuery Validation 1.19.3 distribution; it is being replaced by the upstream 1.22.1 release. The next scan will report only allowlisted public library paths for rule 10003. The finding remains open until retested. Lower-severity findings also require triage.
+
+## Dependency remediation retest
+
+Commit e8c8d28 passed all preceding checks and the browser smoke test. The authenticated ZAP retest no longer reported rule 10003 (vulnerable JavaScript library). A new High alert appeared under rule 6 (Path Traversal), with two instances. The existing sanitized report did not identify the affected route, parameter, confidence, or evidence. The finding remains open and unconfirmed pending targeted triage; it has not been suppressed. Additional diagnostics report only fixed route categories, allowlisted parameter names, confidence and alert references, without raw requests, attack strings or evidence. The three-minute active scan is time-limited, so absence of a finding in one run is not proof of complete remediation.

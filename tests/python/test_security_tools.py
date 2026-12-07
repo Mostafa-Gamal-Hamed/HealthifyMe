@@ -59,6 +59,33 @@ class ZapSummaryTests(unittest.TestCase):
         self.assertNotIn("example.invalid", result)
         self.assertNotIn("/js/jQuery.js", result)
 
+    def test_path_traversal_diagnostics_redact_requests_and_payloads(self):
+        fixture = {"site": [{"alerts": [
+            {"pluginid": "6", "alertRef": "6-4", "confidence": "2", "riskcode": "3", "instances": [
+                {"uri": "http://127.0.0.1:8000/foods/private-fixture?secret=private", "method": "GET", "param": "category", "attack": "private-payload", "evidence": "private-evidence"},
+                {"uri": "http://127.0.0.1:8000/foods/other-fixture", "method": "GET", "param": "category"},
+                {"uri": "http://127.0.0.1:8000/unknown-private", "method": "untrusted", "param": "private-param"},
+                {"uri": "http://127.0.0.1:8000/", "method": "POST"},
+                {"uri": "https://example.invalid/foods/test"},
+                {"uri": "https://127.0.0.1:8000/foods/test"},
+                {"uri": "http://[invalid"},
+                {"uri": 123},
+            ]},
+            {"pluginid": 6, "alertRef": "private-ref", "confidence": "unknown", "riskcode": "3", "instances": [
+                {"uri": "http://127.0.0.1:8000/storage/test", "method": "GET", "param": ["bad"]}
+            ]},
+        ]}]}
+        output = io.StringIO()
+        with patch("sys.stdin", io.StringIO(json.dumps(fixture))), contextlib.redirect_stdout(output):
+            self.assertEqual(self.module["main"](), 0)
+        result = output.getvalue()
+        self.assertIn("rule=6-4 confidence=medium area=food method=GET parameter=category instances=2", result)
+        self.assertIn("area=other method=unknown parameter=other-or-path", result)
+        self.assertIn("area=home method=POST", result)
+        self.assertIn("rule=6 confidence=unknown area=public-storage", result)
+        for private in ("private-fixture", "private-payload", "private-evidence", "private-param", "private-ref", "unknown-private", "example.invalid"):
+            self.assertNotIn(private, result)
+
     def test_invalid_reports_fail_closed(self):
         for value in ("not-json", "[]", "{}", '{"site":[null]}'):
             with self.subTest(value=value), patch("sys.stdin", io.StringIO(value)), contextlib.redirect_stdout(io.StringIO()):
