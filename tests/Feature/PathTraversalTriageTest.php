@@ -95,4 +95,42 @@ class PathTraversalTriageTest extends TestCase
         $this->assertDatabaseMissing('diet_infos', ['user_id' => $other->id]);
         $this->get(route('profile.edit'))->assertOk()->assertDontSee($this->marker, false);
     }
+
+    public function test_diet_form_rejects_values_incompatible_with_schema(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->postJson(route('profile.diet'), [
+            '_method' => 'PATCH',
+            'age' => 30,
+            'weight' => 70,
+            'height' => 170,
+            'gender' => $this->fixture,
+            'activity_level' => 'moderate',
+            'workout_hours_per_week' => 2.5,
+            'bodyFat' => 101,
+            'bodyWater' => -1,
+            'target' => 'weight stabilization',
+            'diseases' => 'Synthetic text',
+            'treatment' => 'Synthetic text',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['gender', 'workout_hours_per_week', 'bodyFat', 'bodyWater'])
+            ->assertDontSee($this->marker, false);
+
+        $this->assertDatabaseCount('diet_infos', 0);
+    }
+
+    public function test_browser_method_override_preserves_valid_profile_update(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->from(route('profile.edit'))->post(route('profile.update'), [
+            '_method' => 'PATCH',
+            'firstName' => 'Demo',
+            'lastName' => 'User',
+            'email' => $user->email,
+        ])->assertSessionHasNoErrors()->assertRedirect(route('profile.edit'));
+        $this->assertSame('Demo', $user->fresh()->firstName);
+    }
+
 }

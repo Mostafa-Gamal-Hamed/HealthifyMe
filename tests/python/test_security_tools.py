@@ -89,6 +89,23 @@ class ZapSummaryTests(unittest.TestCase):
         for private in ("private-fixture", "private-payload", "private-evidence", "private-param", "private-ref", "unknown-private", "example.invalid"):
             self.assertNotIn(private, result)
 
+    def test_profile_diagnostics_distinguish_forms_and_evidence_presence(self):
+        fixture = {"site": [{"alerts": [{"pluginid": "6", "alertRef": "6-5", "confidence": "1", "riskcode": "3", "instances": [
+            {"uri": "http://127.0.0.1:8000/profile/update?private=value", "method": "POST", "param": "firstName", "evidence": ""},
+            {"uri": "http://127.0.0.1:8000/profile/diet", "method": "POST", "param": "gender", "evidence": "private fixture evidence"},
+            {"uri": "http://127.0.0.1:8000/profile/destroy", "method": "POST", "param": "_method"},
+            {"uri": "http://127.0.0.1:8000/profile/private-record", "method": "POST", "param": "private-field"},
+        ]}]}]}
+        output = io.StringIO()
+        with patch("sys.stdin", io.StringIO(json.dumps(fixture))), contextlib.redirect_stdout(output):
+            self.assertEqual(self.module["main"](), 0)
+        result = output.getvalue()
+        self.assertIn("area=profile-update method=POST parameter=firstName instances=1 evidence=absent", result)
+        self.assertIn("area=profile-diet method=POST parameter=gender instances=1 evidence=present", result)
+        self.assertIn("area=profile-delete method=POST parameter=_method instances=1 evidence=absent", result)
+        self.assertIn("area=profile-other method=POST parameter=other-or-path", result)
+        self.assertNotIn("private", result)
+
     def test_invalid_reports_fail_closed(self):
         for value in ("not-json", "[]", "{}", '{"site":[null]}'):
             with self.subTest(value=value), patch("sys.stdin", io.StringIO(value)), contextlib.redirect_stdout(io.StringIO()):

@@ -47,6 +47,14 @@ TRAVERSAL_AREAS = {
     "PrivacyPolicy": "legal", "TermsOfService": "legal", "about": "about",
     "ask-for-diet": "diet-request", "change-diet": "diet-request",
 }
+# Route labels are fixed and contain no user-controlled segments or request values.
+PROFILE_ROUTES = {
+    "/profile/update": "profile-update",
+    "/profile/diet": "profile-diet",
+    "/profile/destroy": "profile-delete",
+    "/profile/edit": "profile-edit",
+}
+PROFILE_FIELDS = frozenset({"firstName", "lastName", "age", "weight", "height", "gender", "activity_level", "workout_hours_per_week", "bodyFat", "bodyWater", "target", "diseases", "treatment", "_method"})
 TRAVERSAL_PARAMETERS = frozenset({"offset", "search", "id", "type", "category", "file", "path", "image", "email", "name", "subject", "message"})
 TRAVERSAL_REFERENCES = frozenset({"6", "6-1", "6-2", "6-3", "6-4", "6-5"})
 TRAVERSAL_METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
@@ -75,9 +83,15 @@ def traversal_details(data):
                 area = TRAVERSAL_AREAS.get(first, "other") if first else "home"
                 param = instance.get("param")
                 parameter = param if isinstance(param, str) and param in TRAVERSAL_PARAMETERS else "other-or-path"
+                if area == "profile":
+                    area = PROFILE_ROUTES.get(parsed.path, "profile-other")
+                    if isinstance(param, str) and param in PROFILE_FIELDS:
+                        parameter = param
+                evidence = instance.get("evidence")
+                evidence_status = "present" if isinstance(evidence, str) and evidence.strip() else "absent"
                 method = instance.get("method")
                 method = method if isinstance(method, str) and method in TRAVERSAL_METHODS else "unknown"
-                details[(reference, confidence, area, method, parameter)] += 1
+                details[(reference, confidence, area, method, parameter, evidence_status)] += 1
     return details
 
 def summarize(data):
@@ -111,8 +125,8 @@ def main():
         print(f"{LABELS[risk]} | Rule {rule} | Instances {count}")
     for asset in libraries:
         print(f"Vulnerable library candidate: {asset}")
-    for (reference, confidence, area, method, parameter), count in sorted(traversal.items()):
-        print(f"Path traversal diagnostic: rule={reference} confidence={confidence} area={area} method={method} parameter={parameter} instances={count}")
+    for (reference, confidence, area, method, parameter, evidence_status), count in sorted(traversal.items()):
+        print(f"Path traversal diagnostic: rule={reference} confidence={confidence} area={area} method={method} parameter={parameter} instances={count} evidence={evidence_status}")
     print(f"Total distinct risk/rule pairs: {len(counts)}")
     return 0
 
