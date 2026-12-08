@@ -163,7 +163,7 @@ class PathTraversalTriageTest extends TestCase
         $this->assertDatabaseCount('diet_infos', 1);
     }
 
-    public function test_invalid_weight_browser_redirect_displays_validation_error_without_file_content(): void
+    public function test_invalid_weight_browser_submission_returns_422_without_file_content(): void
     {
         $user = User::factory()->create();
         $data = [
@@ -182,10 +182,8 @@ class PathTraversalTriageTest extends TestCase
         ];
 
         $this->actingAs($user)->from(route('profile.edit'))->post(route('profile.diet'), $data)
-            ->assertRedirect(route('profile.edit'))
-            ->assertSessionHasErrors('weight')
-            ->assertDontSee($this->marker, false);
-        $this->get(route('profile.edit'))->assertOk()
+            ->assertUnprocessable()
+            ->assertHeaderMissing('Location')
             ->assertSee('id="profile-diet-weight-error"', false)
             ->assertDontSee($this->marker, false);
         $this->assertDatabaseCount('diet_infos', 0);

@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\ViewErrorBag;
+use Illuminate\Validation\ValidationException;
 
 class DietInfoRequest extends FormRequest
 {
@@ -35,4 +38,27 @@ class DietInfoRequest extends FormRequest
             'treatment' => 'required|string',
         ];
     }
+
+    /**
+     * Return an explicit rejection for invalid HTML form submissions.
+     * Keep the normal JSON validation response and successful redirect unchanged.
+     */
+    protected function failedValidation(Validator $validator): void
+    {
+        if ($this->expectsJson()) {
+            parent::failedValidation($validator);
+        }
+
+        $fields = $this->only(array_keys($this->rules()));
+        $this->session()->now('_old_input', array_filter($fields, 'is_scalar'));
+
+        $errors = (new ViewErrorBag())->put('default', $validator->errors());
+        $response = response()->view('profile.edit', [
+            'user' => $this->user(),
+            'errors' => $errors,
+        ], 422)->header('Cache-Control', 'no-store');
+
+        throw new ValidationException($validator, $response);
+    }
+
 }
