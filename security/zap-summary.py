@@ -82,6 +82,18 @@ def response_kind(instance):
         return "form-markers"
     return "other"
 
+def validation_marker(instance, area, parameter):
+    # Only recognize fixed validation-error IDs from the application's own views.
+    if area not in ("profile-diet", "profile-update"):
+        return "not-applicable"
+    if parameter not in PROFILE_FIELDS and parameter != "email":
+        return "unknown"
+    body = instance.get("response-body")
+    if not isinstance(body, str) or not body:
+        return "unknown"
+    marker = f'id="{area}-{parameter}-error"'
+    return "present" if marker in body else "absent"
+
 def traversal_details(data):
     details = collections.Counter()
     for site in data.get("site", []):
@@ -113,7 +125,7 @@ def traversal_details(data):
                 evidence_status = "present" if isinstance(evidence, str) and evidence.strip() else "absent"
                 method = instance.get("method")
                 method = method if isinstance(method, str) and method in TRAVERSAL_METHODS else "unknown"
-                details[(reference, confidence, area, method, parameter, evidence_status, response_status(instance), response_kind(instance))] += 1
+                details[(reference, confidence, area, method, parameter, evidence_status, response_status(instance), response_kind(instance), validation_marker(instance, area, parameter))] += 1
     return details
 
 def summarize(data):
@@ -147,8 +159,8 @@ def main():
         print(f"{LABELS[risk]} | Rule {rule} | Instances {count}")
     for asset in libraries:
         print(f"Vulnerable library candidate: {asset}")
-    for (reference, confidence, area, method, parameter, evidence_status, status, kind), count in sorted(traversal.items()):
-        print(f"Path traversal diagnostic: rule={reference} confidence={confidence} area={area} method={method} parameter={parameter} instances={count} evidence={evidence_status} response_status={status} response_kind={kind}")
+    for (reference, confidence, area, method, parameter, evidence_status, status, kind, validation), count in sorted(traversal.items()):
+        print(f"Path traversal diagnostic: rule={reference} confidence={confidence} area={area} method={method} parameter={parameter} instances={count} evidence={evidence_status} response_status={status} response_kind={kind} validation_error={validation}")
     print(f"Total distinct risk/rule pairs: {len(counts)}")
     return 0
 

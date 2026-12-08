@@ -163,4 +163,39 @@ class PathTraversalTriageTest extends TestCase
         $this->assertDatabaseCount('diet_infos', 1);
     }
 
+    public function test_invalid_weight_browser_redirect_displays_validation_error_without_file_content(): void
+    {
+        $user = User::factory()->create();
+        $data = [
+            '_method' => 'PATCH',
+            'age' => 30,
+            'weight' => $this->fixture,
+            'height' => 170,
+            'gender' => 'male',
+            'activity_level' => 'moderate',
+            'workout_hours_per_week' => 2,
+            'bodyFat' => 20,
+            'bodyWater' => 55,
+            'target' => 'weight stabilization',
+            'diseases' => 'Synthetic text',
+            'treatment' => 'Synthetic text',
+        ];
+
+        $this->actingAs($user)->from(route('profile.edit'))->post(route('profile.diet'), $data)
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHasErrors('weight')
+            ->assertDontSee($this->marker, false);
+        $this->get(route('profile.edit'))->assertOk()
+            ->assertSee('id="profile-diet-weight-error"', false)
+            ->assertDontSee($this->marker, false);
+        $this->assertDatabaseCount('diet_infos', 0);
+
+        $data['weight'] = 70;
+        $this->from(route('profile.edit'))->post(route('profile.diet'), $data)
+            ->assertSessionHasNoErrors()->assertRedirect(route('profile.edit'));
+        $this->assertDatabaseHas('diet_infos', ['user_id' => $user->id, 'weight' => 70]);
+        $this->get(route('profile.edit'))->assertOk()
+            ->assertDontSee('id="profile-diet-weight-error"', false);
+    }
+
 }

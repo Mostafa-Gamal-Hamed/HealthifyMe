@@ -20,19 +20,19 @@
         <div>
             <x-input-label for="firstName" :value="__('First name')" />
             <x-text-input id="firstName" name="firstName" type="text" class="mt-1 block w-full" :value="old('firstName', $user->firstName)" required autocomplete="First name" />
-            <x-input-error class="mt-2" :messages="$errors->get('firstName')" />
+            <x-input-error id="profile-update-firstName-error" class="mt-2" :messages="$errors->get('firstName')" />
         </div>
 
         <div>
             <x-input-label for="lastName" :value="__('Last name')" />
             <x-text-input id="lastName" name="lastName" type="text" class="mt-1 block w-full" :value="old('lastName', $user->lastName)" required autocomplete="Last name" />
-            <x-input-error class="mt-2" :messages="$errors->get('lastName')" />
+            <x-input-error id="profile-update-lastName-error" class="mt-2" :messages="$errors->get('lastName')" />
         </div>
 
         <div>
             <x-input-label for="email" :value="__('Email')" />
             <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
-            <x-input-error class="mt-2" :messages="$errors->get('email')" />
+            <x-input-error id="profile-update-email-error" class="mt-2" :messages="$errors->get('email')" />
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <div>

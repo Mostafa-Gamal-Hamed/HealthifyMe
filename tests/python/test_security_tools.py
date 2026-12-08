@@ -127,6 +127,23 @@ class ZapSummaryTests(unittest.TestCase):
         self.assertIn("response_status=unknown response_kind=other", result)
         self.assertNotIn("private", result)
 
+    def test_validation_marker_does_not_expose_body(self):
+        fixture = {"site": [{"alerts": [{"pluginid": "6", "alertRef": "6-5", "confidence": "1", "riskcode": "3", "instances": [
+            {"uri": "http://127.0.0.1:8000/profile/diet", "method": "POST", "param": "weight",
+             "response-body": '<ul id="profile-diet-weight-error"><li>private fixture</li></ul>'},
+            {"uri": "http://127.0.0.1:8000/profile/update", "method": "POST", "param": "lastName",
+             "response-body": '<input name="lastName">private fixture'},
+            {"uri": "http://127.0.0.1:8000/profile/diet", "method": "POST", "param": "height"},
+        ]}]}]}
+        output = io.StringIO()
+        with patch("sys.stdin", io.StringIO(json.dumps(fixture))), contextlib.redirect_stdout(output):
+            self.assertEqual(self.module["main"](), 0)
+        result = output.getvalue()
+        self.assertIn("validation_error=present", result)
+        self.assertIn("validation_error=absent", result)
+        self.assertIn("validation_error=unknown", result)
+        self.assertNotIn("private fixture", result)
+
     def test_invalid_reports_fail_closed(self):
         for value in ("not-json", "[]", "{}", '{"site":[null]}'):
             with self.subTest(value=value), patch("sys.stdin", io.StringIO(value)), contextlib.redirect_stdout(io.StringIO()):
