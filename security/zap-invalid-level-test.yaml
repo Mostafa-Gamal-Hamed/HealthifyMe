@@ -1,0 +1,16 @@
+# Isolated configuration negative test; not the application security scan.
+env:
+  contexts:
+  - name: local-config-test
+    urls:
+    - http://127.0.0.1:8000
+  parameters:
+    failOnError: true
+    failOnWarning: true
+jobs:
+- type: exitStatus
+  parameters:
+    errorLevel: Medium Hard
+    okExitValue: 0
+    errorExitValue: 1
+    warnExitValue: 2

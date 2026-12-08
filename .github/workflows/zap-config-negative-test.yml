@@ -1,0 +1,55 @@
+name: ZAP Invalid Severity Negative Test
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'security/zap-invalid-level-test.yaml'
+      - '.github/workflows/zap-config-negative-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  negative-test:
+    name: ZAP Configuration Negative Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Compare valid and invalid severity values
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK_DIR="$RUNNER_TEMP/zap-config-test"
+          mkdir -p "$WORK_DIR"
+          cp security/zap-invalid-level-test.yaml "$WORK_DIR/invalid.yaml"
+          sed 's/^    errorLevel: Medium Hard$/    errorLevel: Medium/' "$WORK_DIR/invalid.yaml" > "$WORK_DIR/control.yaml"
+          chmod 755 "$WORK_DIR"
+          chmod 644 "$WORK_DIR/"*.yaml
+
+          docker pull "$ZAP_IMAGE"
+          run_plan() {
+            docker run --rm --network none \
+              --mount "type=bind,source=$WORK_DIR,target=/zap/wrk,readonly" \
+              "$ZAP_IMAGE" zap.sh -cmd -autorun "/zap/wrk/$1"
+          }
+
+          echo "Valid control: errorLevel Medium"
+          run_plan control.yaml
+
+          echo "Negative test: errorLevel Medium Hard"
+          status=0
+          run_plan invalid.yaml || status=$?
+          echo "Invalid-plan exit code: $status"
+          case "$status" in
+            1|2) echo "ZAP returned a nonzero plan result for the invalid severity." ;;
+            *) echo "::error::Expected a ZAP plan error or warning (1 or 2), received $status"; exit 1 ;;
+          esac
+          echo "This is a configuration negative test, not a successful DAST vulnerability scan."
