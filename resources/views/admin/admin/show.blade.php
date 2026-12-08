@@ -3,7 +3,7 @@
 @section('title', $admin->firstName . ' ' . $admin->lastName)
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .profile-container {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -49,17 +49,23 @@
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h2 class="mb-0">{{ $admin->firstName }} {{ $admin->lastName }}</h2>
                     @if ($admin->status === 'active')
-                        <a href="{{ route('admin.admin.status', ['type' => 'inactive', 'id' => $admin->id]) }}"
-                            class="btn btn-sm btn-danger"
-                            onclick="return confirm('Are you sure you want to deactivate this account?');">
-                            <i class="fas fa-user-slash me-1"></i> Deactivate Account
-                        </a>
+                        <form method="POST" action="{{ route('admin.admin.status', ['type' => 'inactive', 'id' => $admin->id]) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                data-confirm-click="Are you sure you want to deactivate this account?">
+                                <i class="fas fa-user-slash me-1"></i> Deactivate Account
+                            </button>
+                        </form>
                     @else
-                        <a href="{{ route('admin.admin.status', ['type' => 'active', 'id' => $admin->id]) }}"
-                            class="btn btn-sm btn-success"
-                            onclick="return confirm('Are you sure you want to activate this account?');">
-                            <i class="fas fa-user me-1"></i> Activate Account
-                        </a>
+                        <form method="POST" action="{{ route('admin.admin.status', ['type' => 'active', 'id' => $admin->id]) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn btn-sm btn-success"
+                                data-confirm-click="Are you sure you want to activate this account?">
+                                <i class="fas fa-user me-1"></i> Activate Account
+                            </button>
+                        </form>
                     @endif
                 </div>
 
@@ -176,7 +182,7 @@
                     <form action="{{ route('admin.admin.delete', $admin->id) }}" method="post" id="deleteForm">
                         @csrf
                         @method('DELETE')
-                        <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                        <button type="button" class="btn btn-danger" data-confirm-delete="true">
                             <i class="fas fa-trash-alt me-2"></i>Permanently Delete Account
                         </button>
                     </form>
@@ -187,7 +193,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         function confirmDelete() {
             Swal.fire({
                 title: 'Are you sure?',

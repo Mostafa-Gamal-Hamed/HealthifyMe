@@ -3,7 +3,7 @@
 @section('title', 'Admin Management')
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .admin-management-card {
             background: #ffffff;
             border-radius: 12px;
@@ -151,7 +151,7 @@
                                     <td>{{ $admin->email }}</td>
                                     <td>
                                         <button
-                                            onclick="confirmStatusChange({{ $admin->id }}, '{{ $admin->status === 'active' ? 'inactive' : 'active' }}')"
+                                            data-status-id="{{ $admin->id }}" data-new-status="{{ $admin->status === 'active' ? 'inactive' : 'active' }}"
                                             class="status-badge border-0 text-{{ $admin->status === 'active' ? 'success' : 'danger' }}">
                                             <i class="fas fa-circle me-1 small"></i>
                                             {{ ucfirst($admin->status) }}
@@ -181,7 +181,7 @@
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger"
                                                 data-bs-toggle="tooltip" title="Delete Admin"
-                                                onclick="return confirm('Are you sure?')">
+                                                data-confirm-click="Are you sure?">
                                                 <i class="fas fa-trash-alt"></i>
                                             </button>
                                         </form>
@@ -205,7 +205,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             // Initialize tooltips
             $('[data-bs-toggle="tooltip"]').tooltip();
@@ -219,6 +219,12 @@
                 }, 300);
             });
 
+            function escapeHtml(value) {
+                const element = document.createElement('span');
+                element.textContent = value ?? '';
+                return element.innerHTML;
+            }
+
             function performSearch(query) {
                 const tbody = $('#adminTableBody');
                 tbody.html(
@@ -226,7 +232,7 @@
                     );
 
                 $.ajax({
-                    url: "{{ url('adminSearch') }}/" + query,
+                    url: @json(url('adminSearch')) + "/" + encodeURIComponent(query),
                     method: 'GET',
                     data: {
                         query: query
@@ -238,15 +244,15 @@
                                 html += `
                             <tr>
                                 <td class="fw-bold">#${admin.id}</td>
-                                <td>${admin.firstName} ${admin.lastName}</td>
+                                <td>${escapeHtml(admin.firstName)} ${escapeHtml(admin.lastName)}</td>
                                 <td>
                                     <span class="role-badge bg-${admin.role === 'superAdmin' ? 'danger' : 'info'}">
                                         ${admin.role.charAt(0).toUpperCase() + admin.role.slice(1)}
                                     </span>
                                 </td>
-                                <td>${admin.email}</td>
+                                <td>${escapeHtml(admin.email)}</td>
                                 <td>
-                                    <button onclick="confirmStatusChange(${admin.id}, '${admin.status === 'active' ? 'inactive' : 'active'}')"
+                                    <button data-status-id="${admin.id}" data-new-status="${admin.status === 'active' ? 'inactive' : 'active'}"
                                             class="status-badge border-0 text-${admin.status === 'active' ? 'success' : 'danger'}">
                                         <i class="fas fa-circle me-1 small"></i>
                                         ${admin.status.charAt(0).toUpperCase() + admin.status.slice(1)}
@@ -259,7 +265,7 @@
                                         '<span class="badge bg-warning text-dark"><i class="fas fa-exclamation-circle me-1"></i>Pending</span>'}
                                 </td>
                                 <td>
-                                    <a href="/admin/admins/${admin.id}"
+                                    <a href="{{ url('admin') }}/${admin.id}"
                                         class="btn btn-sm btn-info"
                                         data-bs-toggle="tooltip"
                                         title="View Details">
@@ -267,14 +273,14 @@
                                     </a>
                                 </td>
                                 <td>
-                                    <form action="/admin/admins/${admin.id}" method="POST">
+                                    <form action="{{ url('deleteAdmin') }}/${admin.id}" method="POST">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
                                                 class="btn btn-sm btn-danger"
                                                 data-bs-toggle="tooltip"
                                                 title="Delete Admin"
-                                                onclick="return confirm('Are you sure?')">
+                                                data-confirm-click="Are you sure?">
                                             <i class="fas fa-trash-alt"></i>
                                         </button>
                                     </form>
@@ -310,8 +316,20 @@
                 cancelButtonText: 'Cancel'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    const url = `{{ url('statusAdmin.admin.status/${newStatus}/${adminId}') }}`;
-                    window.location.href = url;
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = @json(url('statusAdmin.admin.status')) + '/' + encodeURIComponent(newStatus) + '/' + encodeURIComponent(adminId);
+                    const token = document.createElement('input');
+                    token.type = 'hidden';
+                    token.name = '_token';
+                    token.value = @json(csrf_token());
+                    const method = document.createElement('input');
+                    method.type = 'hidden';
+                    method.name = '_method';
+                    method.value = 'PATCH';
+                    form.append(token, method);
+                    document.body.appendChild(form);
+                    form.submit();
                 }
             });
         }

@@ -21,10 +21,10 @@ class SpecialDietController extends Controller
 
     public function store(DietRequest $request, string $id)
     {
-        $user = User::findOrFail($id);
+        $user = User::whereIn('role', ['user', 'doctor'])->findOrFail($id);
 
         $diet = new SpecialDiet();
-        $diet->fill($request->validated());
+        $diet->fill($request->safe()->except(['image', 'images']));
         $diet->user_id = $user->id;
 
         // Store images and encode their paths as JSON
@@ -56,7 +56,7 @@ class SpecialDietController extends Controller
         if ($request->hasFile("images")) {
             // Remove old image
             $oldImages = json_decode($diet->images);
-            if (!$oldImages) {
+            if ($oldImages) {
                 foreach ($oldImages as $oldImage) {
                     Storage::delete($oldImage);
                 }
@@ -88,7 +88,7 @@ class SpecialDietController extends Controller
 
         // Remove images
         $images = json_decode($diet->images);
-        foreach ($images as $image) {
+        foreach ($images ?? [] as $image) {
             Storage::delete($image);
         }
 

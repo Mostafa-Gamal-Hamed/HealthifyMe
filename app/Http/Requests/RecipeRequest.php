@@ -23,13 +23,13 @@ class RecipeRequest extends FormRequest
     {
         return [
             'title'              => 'required|string|max:255',
-            'description'        => 'required|string',
+            'description'        => 'required|string|max:50000',
             'calories'           => 'required|numeric',
             'protein'            => 'required|numeric',
             'carbs'              => 'required|numeric',
             'fats'               => 'required|numeric',
             'video'              => 'nullable|mimes:mp4|max:50000',
-            'images'             => 'nullable|array',
+            'images'             => 'nullable|array|max:10',
             'images.*'           => 'image|mimes:png,jpg,jpeg,gif|max:5000',
             'recipe_category_id' => 'required|exists:recipe_categories,id',
         ];

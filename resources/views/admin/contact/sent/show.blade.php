@@ -66,7 +66,7 @@
                     method="POST" class="col">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn btn-danger btn-md px-5" onclick="return confirm('Are you sure?');"
+                    <button type="submit" class="btn btn-danger btn-md px-5" data-confirm-click="Are you sure?"
                         title="Delete message">
                         <i class="fas fa-trash-alt"></i>
                     </button>

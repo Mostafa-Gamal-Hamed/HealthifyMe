@@ -66,6 +66,6 @@
 
         <h4 class="mt-4">📩 Contact Us</h4>
         <p>If you have any questions or concerns about this Privacy Policy, feel free to contact us at:</p>
-        <p><strong>Email:</strong> <a href="mailto:healthifyme@healthifyme.top">healthifyme@healthifyme.top</a></p>
+        <p><strong>Email:</strong> <a href="{{ route('contact.create') }}">Demo contact form</a></p>
     </div>
 @endsection

@@ -12,7 +12,7 @@ class HealthyRecipeController extends Controller
     {
         $offset  = $request->input('offset', 0);
         $limit   = 9;
-        $recipes = HealthyRecipe::with(['category', 'user'])->latest()->skip($offset)
+        $recipes = HealthyRecipe::with(['category', 'user:id,firstName,lastName'])->latest()->skip($offset)
         ->take($limit)->get()->map(function($recipe) {
             $recipe->images = json_decode($recipe->images, true);
             return $recipe;
@@ -33,8 +33,8 @@ class HealthyRecipeController extends Controller
         $offset  = $request->input('offset', 0);
         $limit   = 9;
 
-        $category = RecipeCategory::where("name", $category)->first();
-        $recipes  = HealthyRecipe::where("recipe_category_id", $category->id)->with(['category', 'user'])->latest()->skip($offset)
+        $category = RecipeCategory::where("name", $category)->firstOrFail();
+        $recipes  = HealthyRecipe::where("recipe_category_id", $category->id)->with(['category', 'user:id,firstName,lastName'])->latest()->skip($offset)
         ->take($limit)->get()->map(function($recipe) {
             $recipe->images = json_decode($recipe->images, true);
             return $recipe;
@@ -56,7 +56,7 @@ class HealthyRecipeController extends Controller
         $search = $request->input("search");
 
         $recipes = HealthyRecipe::where("title", "like", "%$search%")
-        ->with(['category', 'user'])->latest()->get()->map(function($recipe) {
+        ->with(['category', 'user:id,firstName,lastName'])->latest()->get()->map(function($recipe) {
             $recipe->images = json_decode($recipe->images, true);
             return $recipe;
         });

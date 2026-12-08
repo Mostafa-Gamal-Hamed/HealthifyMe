@@ -3,7 +3,7 @@
 @section('title', "Edit: $diet->name ")
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .diet-form-container {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -136,7 +136,7 @@
                                                 alt="Current diet image" data-bs-toggle="modal" data-bs-target="#imageModal"
                                                 data-image="{{ asset("storage/$diet->image") }}">
                                             <button type="button" class="remove-image-btn"
-                                                onclick="document.getElementById('remove_image').value = '1'">
+                                                data-remove-image="true">
                                                 <i class="fas fa-times"></i>
                                             </button>
                                         </div>
@@ -177,7 +177,7 @@
                         <div class="mb-4">
                             <label for="image" class="form-label">Update Image</label>
                             <input type="file" name="image" class="form-control @error('image') is-invalid @enderror"
-                                id="image" accept="image/*" onchange="previewNewImage(this)">
+                                id="image" accept="image/*" data-image-preview="replacement">
                             @error('image')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -215,7 +215,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         document.addEventListener('DOMContentLoaded', function() {
             // Initialize image modal
             const imageModal = document.getElementById('imageModal');

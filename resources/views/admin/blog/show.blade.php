@@ -3,7 +3,7 @@
 @section('title', $blog->title)
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .blog-detail-container {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -122,7 +122,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger action-btn px-4"
-                                                onclick="return confirm('Are you sure you want to delete this blog post?')"
+                                                data-confirm-click="Are you sure you want to delete this blog post?"
                                                 title="Delete Blog Post">
                                                 <i class="fas fa-trash-alt me-2"></i> Delete
                                             </button>
@@ -153,7 +153,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         document.addEventListener('DOMContentLoaded', function() {
             // Initialize image modal
             const imageModal = document.getElementById('imageModal');

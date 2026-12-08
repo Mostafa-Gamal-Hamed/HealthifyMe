@@ -29,7 +29,6 @@
 
 {{-- Js --}}
 <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('js/fontawesome.min.js') }}"></script>
 <script src="{{ asset('admin/js/Featherlight.js') }}"></script>
 <script src="{{ asset('admin/js/main.js') }}"></script>
 @yield('script')

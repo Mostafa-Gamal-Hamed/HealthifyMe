@@ -3,7 +3,7 @@
 @section('title', 'Categories')
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .category-card {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -131,7 +131,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-sm" title="Delete"
-                                                onclick="return confirm('Are you sure you want to delete this category?')">
+                                                data-confirm-click="Are you sure you want to delete this category?">
                                                 <i class="fas fa-trash-alt"></i>
                                             </button>
                                         </form>
@@ -156,7 +156,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         document.addEventListener('DOMContentLoaded', function() {
             // Toggle form visibility
             const toggleBtn = document.getElementById('toggleFormBtn');

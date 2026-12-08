@@ -1,66 +1,60 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# HealthifyMe | Application Security Portfolio
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel nutrition and meal-planning application used as a hands-on application security and DevSecOps project. The project demonstrates how an existing full-stack application can be hardened and continuously tested, not a production-ready health service.
 
-## About Laravel
+[Security workflow](https://github.com/Mostafa-Gamal-Hamed/HealthifyMe/actions/workflows/security.yml) · [Security integration PR](https://github.com/Mostafa-Gamal-Hamed/HealthifyMe/pull/2) · [Security policy](SECURITY.md)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## What this project demonstrates
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Area | Implementation |
+| --- | --- |
+| Secure code review | Server-side role allowlists, object-level authorization and regression tests |
+| SAST | SonarCloud static analysis and enforced quality gate |
+| SCA | Composer audit against the lockfile; dependency remediation and retesting |
+| DAST | Authenticated OWASP ZAP automation against an isolated Laravel/MySQL instance |
+| Testing | PHPUnit, Xdebug and Clover coverage imported by SonarCloud |
+| CI/CD hardening | Read-only workflow token, disabled persisted checkout credentials, pinned actions and container images |
+| Test isolation | Temporary database, generated scan credentials and environment-restricted seeding |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Security pipeline
 
-## Learning Laravel
+```mermaid
+flowchart TD
+    PR[Pull request to main] --> CI[Laravel CI]
+    CI --> SCA[Composer audit]
+    SCA --> TEST[PHPUnit and Clover coverage]
+    TEST --> SAST[SonarCloud quality gate]
+    SAST --> DAST[Authenticated ZAP scan]
+    DAST --> GATE[Required checks and branch protection]
+    GATE --> MERGE[Merge eligible when all checks pass]
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+The DAST automation plan intentionally fails on Medium or higher alerts. Previous training runs demonstrated that policy; remediation and final verification are required before release. A nonce-based enforcing CSP and delegated UI events are implemented; browser and DAST revalidation are required before release. Inline style attributes remain permitted for existing UI compatibility. A green automated scan is not evidence that all vulnerabilities are absent.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Local setup
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Use PHP 8.4 (as in CI), Composer, MySQL and a disposable local database. Node.js/npm are required to build frontend assets. The contact form stores local demo messages; configure CONTACT_RECIPIENT only with a mailbox you control if notifications are needed.
 
-## Laravel Sponsors
+1. Clone the repository and check out the branch to review.
+2. Run `composer install`.
+3. Copy `.env.example` to `.env`. Configure a dedicated local MySQL database and credentials; never point this demo at a live database.
+4. Run `php artisan key:generate`, then `php artisan migrate`.
+5. Optional demo data: set a unique local-only `DEMO_SEED_PASSWORD` (at least 16 characters) in your shell and run `php artisan db:seed` against the fresh local database. The demo super-admin is `superadmin@example.test`; other seeded roles receive random passwords. Never reuse a real password or expose this instance publicly.
+6. Run `php artisan storage:link` if serving uploaded demo assets. Build frontend assets with `npm ci` and `npm run build` before starting the app.
+7. Start the local app with `php artisan serve`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Run `php artisan test` and `composer audit --locked`. For Clover coverage, enable Xdebug coverage mode and run `vendor/bin/phpunit --coverage-clover=coverage.xml`. Tests use an in-memory SQLite database.
 
-### Premium Partners
+## Reviewer guide
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+- [Security architecture](docs/SECURITY-ARCHITECTURE.md)
+- [Threat model](docs/THREAT-MODEL.md)
+- [Security assessment and verification status](docs/SECURITY-ASSESSMENT.md)
+- [Pipeline documentation](docs/PIPELINE-DOCUMENTATION.md)
+- [Remediation record](docs/REMEDIATION-LOG.md)
 
-## Contributing
+## Scope and limitations
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Educational application only. Use synthetic data, isolated environments and authorized targets. Do not enter personal or medical records. Raw scanner reports are not committed. The project is not a security certification or a claim of production readiness.
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Maintained by Mostafa Gamal Hamed as a practical AppSec portfolio project.

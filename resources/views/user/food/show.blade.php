@@ -80,7 +80,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             $('.showFood').on('click', function() {
                 let id = $(this).data('id');

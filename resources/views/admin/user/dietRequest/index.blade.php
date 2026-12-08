@@ -50,7 +50,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-sm"
-                                                onclick="return confirm('Are you sure?');">
+                                                data-confirm-click="Are you sure?">
                                                 <i class="fas fa-trash-alt"></i>
                                             </button>
                                         </form>
@@ -66,7 +66,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             $("#search").on("input", function() {
                 var value = $(this).val().toLowerCase();
@@ -94,7 +94,7 @@
                                 var createdAt = created_at.toLocaleDateString('en-GB');
 
                                 var askClass = request.ask === 'ask' ? 'primary' : 'warning text-dark';
-                                var askLabel = `<span class="badge bg-${askClass}">${request.ask}</span>`;
+                                var askLabel = `<span class="badge bg-${askClass}">${escapeHtml(request.ask)}</span>`;
 
                                 var approved = request.accept == 0 ? 'no' : 'yes';
 
@@ -105,7 +105,7 @@
                                     <tr>
                                         <td scope="row">${request.id}</td>
                                         <td>${askLabel}</td>
-                                        <td>${request.user.firstName}</td>
+                                        <td>${escapeHtml(request.user.firstName)}</td>
                                         <td>${approved}</td>
                                         <td>${createdAt}</td>
                                         <td>
@@ -118,7 +118,7 @@
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-danger btn-md"
-                                                    onclick="return confirm('Are you sure?');">
+                                                    data-confirm-click="Are you sure?">
                                                     <i class="fas fa-trash-alt"></i>
                                                 </button>
                                             </form>

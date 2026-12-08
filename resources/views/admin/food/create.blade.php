@@ -3,7 +3,7 @@
 @section('title', 'Create New Food')
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .food-form-container {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -163,7 +163,7 @@
                         <div class="mb-4">
                             <label for="image" class="form-label">Food Image</label>
                             <input type="file" name="image" class="form-control @error('image') is-invalid @enderror"
-                                id="image" accept="image/*" onchange="previewImage(this)">
+                                id="image" accept="image/*" data-image-preview="new">
                             @error('image')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -187,7 +187,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         // Image preview functionality
         function previewImage(input) {
             const preview = document.getElementById('imagePreview');

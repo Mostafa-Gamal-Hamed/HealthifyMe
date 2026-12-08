@@ -1,33 +1,15 @@
-{{-- Success message --}}
-@if (session()->get('success'))
-<script>
-        Swal.fire({
-            icon: 'success',
-            title: 'Success!',
-            text: '{{ session('success') }}',
-        });
-    </script>
-@endif
-
-{{-- Error message --}}
-@if ($errors->any())
-    <script>
-        let errorMessages = @json($errors->all());
-        Swal.fire({
-            icon: 'error',
-            title: 'Oops...',
-            html: errorMessages.map(error => `<p>${error}</p>`).join(''),
-        });
-    </script>
-@endif
-
-
-@if (session()->get('error'))
-    <script>
-        Swal.fire({
-            icon: 'error',
-            title: 'Oops...',
-            text: `{{session()->get('error')}}`,
-        });
+{{-- Flash messages are serialized as data, never interpreted as HTML. --}}
+@if (session()->has('success') || session()->has('error') || $errors->any())
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
+        (() => {
+            const success = {{ Illuminate\Support\Js::from(session('success')) }};
+            const error = {{ Illuminate\Support\Js::from(session('error')) }};
+            const messages = {{ Illuminate\Support\Js::from($errors->all()) }};
+            if (messages.length || error) {
+                Swal.fire({ icon: 'error', title: 'Oops...', text: messages.length ? messages.join('\n') : String(error) });
+            } else if (success) {
+                Swal.fire({ icon: 'success', title: 'Success!', text: String(success) });
+            }
+        })();
     </script>
 @endif

@@ -1,0 +1,235 @@
+name: HealthifyMe Security Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  laravel-ci:
+    name: Laravel CI
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Screen tracked files and reachable Git history
+        run: python3 security/secret-audit.py
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, xml, curl, zip, gd, intl, pdo_sqlite
+          coverage: xdebug
+
+      - name: Check PHP Version
+        run: php -v
+
+      - name: Install Composer Dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Composer Security Audit
+        run: composer audit --locked --no-interaction
+
+      - name: Prepare Laravel Environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+
+      - name: Verify Coverage Driver
+        env:
+          XDEBUG_MODE: coverage
+        run: |
+          php --ri xdebug
+          php -r 'exit(extension_loaded("xdebug") && in_array("coverage", xdebug_info("mode"), true) ? 0 : 1);'
+
+      - name: Run PHPUnit Tests
+        env:
+          XDEBUG_MODE: coverage
+        run: vendor/bin/phpunit --coverage-clover=coverage.xml
+
+      - name: Run JavaScript Regression Tests and Coverage
+        run: |
+          node --version
+          node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info tests/js/*.test.mjs
+          test -s lcov.info
+
+      - name: Run Python Security Tool Tests and Coverage
+        run: |
+          python3 -m venv "$RUNNER_TEMP/python-coverage"
+          "$RUNNER_TEMP/python-coverage/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: coverage==7.10.7
+          "$RUNNER_TEMP/python-coverage/bin/python" -m coverage run --branch --source=security -m unittest discover -s tests/python -v
+          "$RUNNER_TEMP/python-coverage/bin/python" -m coverage report
+          "$RUNNER_TEMP/python-coverage/bin/python" -m coverage xml -o python-coverage.xml
+          test -s python-coverage.xml
+
+      - name: SonarQube Scan
+        id: sonar
+        if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Diagnose SonarQube Quality Gate
+        if: ${{ failure() && steps.sonar.outcome == 'failure' && github.event_name == 'pull_request' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          python3 security/sonar-diagnostics.py
+
+  dast:
+    name: Authenticated DAST
+    runs-on: ubuntu-latest
+    needs: laravel-ci
+    timeout-minutes: 30
+
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
+
+    env:
+      APP_ENV: dast
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:8000
+
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3307
+      DB_DATABASE: healthifyme_dast
+      DB_USERNAME: dast_user
+
+
+      SESSION_DRIVER: file
+      SESSION_SECURE_COOKIE: "false"
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, xml, curl, zip, gd, intl, pdo_mysql
+          coverage: none
+
+      - name: Install Dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Build Frontend Assets
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+
+      - name: Start Disposable MySQL
+        env:
+          MYSQL_IMAGE: mysql:8.4@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
+        run: bash security/start-disposable-mysql.sh
+
+      - name: Prepare DAST Environment
+        run: |
+          cp .env.example .env
+          php artisan config:clear
+          php artisan key:generate --force
+          php artisan migrate --force
+
+      - name: Generate DAST Credentials
+        run: |
+          PASSWORD=$(openssl rand -hex 24)
+          echo "::add-mask::$PASSWORD"
+          echo "ZAP_USERNAME=zaproxy@example.com" >> "$GITHUB_ENV"
+          echo "ZAP_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Create DAST Test User
+        run: php artisan db:seed --class=DastUserSeeder --force
+
+      - name: Create Disposable Browser Admin
+        run: |
+          PASSWORD=$(openssl rand -hex 24)
+          echo "::add-mask::$PASSWORD"
+          export BROWSER_ADMIN_EMAIL=browser-admin@example.test
+          export BROWSER_ADMIN_PASSWORD="$PASSWORD"
+          echo "BROWSER_ADMIN_EMAIL=$BROWSER_ADMIN_EMAIL" >> "$GITHUB_ENV"
+          echo "BROWSER_ADMIN_PASSWORD=$BROWSER_ADMIN_PASSWORD" >> "$GITHUB_ENV"
+          php artisan tinker --execute='if (!app()->environment("dast")) { throw new RuntimeException("Wrong environment"); } $user = new App\Models\User(); $user->forceFill(["firstName"=>"Browser","lastName"=>"Admin","email"=>getenv("BROWSER_ADMIN_EMAIL"),"email_verified_at"=>now(),"password"=>Illuminate\Support\Facades\Hash::make(getenv("BROWSER_ADMIN_PASSWORD")),"role"=>"admin","status"=>"active","terms_accepted"=>true])->save();'
+
+      - name: Start Laravel Server
+        run: |
+          nohup env -u ZAP_PASSWORD -u ZAP_USERNAME -u BROWSER_ADMIN_EMAIL -u BROWSER_ADMIN_PASSWORD \
+            php artisan serve --host=127.0.0.1 --port=8000 \
+            > "$RUNNER_TEMP/laravel.log" 2>&1 &
+
+      - name: Verify Application Availability
+        run: |
+          for i in {1..30}; do
+            STATUS=$(curl -s -o /dev/null -w '%{http_code}' \
+              http://127.0.0.1:8000/login || true)
+
+            if [ "$STATUS" = "200" ]; then
+              echo "Laravel is ready"
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          echo "Laravel failed to start"
+          exit 1
+
+      - name: Browser Functional Smoke Tests
+        run: |
+          command -v google-chrome
+          node --experimental-websocket tests/browser/browser-smoke.mjs
+
+      - name: Run Authenticated DAST
+        id: zap
+        env:
+          ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+        run: |
+            WORK_DIR="$RUNNER_TEMP/zap-work"
+            mkdir -p "$WORK_DIR"
+            cp security/zap.yaml "$WORK_DIR/zap.yaml"
+
+            docker pull "$ZAP_IMAGE"
+
+            ZAP_UID=$(docker run --rm "$ZAP_IMAGE" id -u)
+            ZAP_GID=$(docker run --rm "$ZAP_IMAGE" id -g)
+
+            sudo chown -R "$ZAP_UID:$ZAP_GID" "$WORK_DIR"
+            sudo chmod 700 "$WORK_DIR"
+
+            docker run --rm \
+              --network host \
+              --mount "type=bind,source=$WORK_DIR,target=/zap/wrk" \
+              -e ZAP_USERNAME \
+              -e ZAP_PASSWORD \
+              "$ZAP_IMAGE" \
+              zap.sh -cmd -autorun /zap/wrk/zap.yaml
+
+      - name: Print Sanitized ZAP Rule Summary
+        if: ${{ always() && (steps.zap.outcome == 'success' || steps.zap.outcome == 'failure') }}
+        run: |
+          set -o pipefail
+          sudo cat "$RUNNER_TEMP/zap-work/HealthifyMe-DAST-Summary.json" | python3 security/zap-summary.py
+
+      - name: Remove Disposable MySQL
+        if: ${{ always() }}
+        run: docker rm -f healthifyme-dast-mysql >/dev/null 2>&1 || true

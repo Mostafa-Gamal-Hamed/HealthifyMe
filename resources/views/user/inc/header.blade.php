@@ -24,10 +24,13 @@
 
     {{-- jQuery --}}
     <script src="{{ asset('js/jQuery.js') }}"></script>
+    <script src="{{ asset('js/safe-render.js') }}"></script>
     @yield('jquery')
 
     {{-- SweetAlert --}}
+    <link rel="stylesheet" href="{{ asset('css/sweetalert2.min.css') }}">
     <script src="{{ asset('js/sweetAlert.js') }}"></script>
+    <script src="{{ asset('js/ui-actions.js') }}" defer></script>
 </head>
 
 <body>
