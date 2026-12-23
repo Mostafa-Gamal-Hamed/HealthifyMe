@@ -194,7 +194,7 @@
     </div>
 
     {{-- Script --}}
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             $(".owl-carousel").owlCarousel({
                 items: 1,

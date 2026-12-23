@@ -44,14 +44,14 @@ class AdminController extends Controller
 
     public function show(string $id)
     {
-        $admin     = User::findOrFail($id);
+        $admin     = User::whereIn('role', ['superAdmin', 'admin'])->findOrFail($id);
         $dietInfo  = $admin->dietInfo;
         return view("admin.admin.show", compact("admin", "dietInfo"));
     }
 
     public function status(string $type, $id)
     {
-        $user         = User::findOrFail($id);
+        $user         = User::whereIn('role', ['superAdmin', 'admin'])->findOrFail($id);
         $askForDiet   = $user->askForDiet;
         $user->status = $type;
         $user->save();
@@ -69,7 +69,7 @@ class AdminController extends Controller
 
     public function destroy(string $id)
     {
-        $admin = User::findOrFail($id);
+        $admin = User::whereIn('role', ['superAdmin', 'admin'])->findOrFail($id);
         $admin->delete();
         return redirect()->route("admin.admin.admins")->with('success', "Admin deleted successfully");
     }

@@ -40,7 +40,7 @@
                                 </small>
 
                                 <div class="card-text mb-3 flex-grow-1">
-                                    {!! Str::limit(strip_tags($diet->description), 100) !!}
+                                    {{ Str::limit(strip_tags($diet->description), 100) }}
                                 </div>
 
                                 <div class="text-center mt-auto">
@@ -66,7 +66,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             const limit = 9;
             let offset = {{ count($diets) }};
@@ -113,13 +113,13 @@
                                     <div class="col">
                                         <div class="card h-100 diet-card">
                                             <div class="card-img-container">
-                                                <img src="${imageSrc}"
-                                                    class="card-img-top img-fluid" alt="${diet.name}" loading="lazy">
+                                                <img src="${escapeHtml(imageSrc)}"
+                                                    class="card-img-top img-fluid" alt="${escapeHtml(diet.name)}" loading="lazy">
                                             </div>
 
                                             <div class="card-body d-flex flex-column">
                                                 <h5 class="card-title text-center">
-                                                    <strong>${diet.title}</strong>
+                                                    <strong>${escapeHtml(diet.title)}</strong>
                                                 </h5>
 
                                                 <small class="text-muted text-end mb-2">
@@ -128,7 +128,7 @@
                                                 </small>
 
                                                 <div class="card-text mb-3 flex-grow-1">
-                                                    ${description}
+                                                    ${escapeHtml(description)}
                                                 </div>
 
                                                 <div class="text-center mt-auto">

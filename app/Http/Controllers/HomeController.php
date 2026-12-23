@@ -15,7 +15,7 @@ class HomeController extends Controller
 {
     public function home()
     {
-        if (Auth::user() && Auth::user()->role != 'user' && Auth::user()->role != 'doctor') {
+        if (Auth::check() && in_array(Auth::user()->role, ['admin', 'superAdmin'], true)) {
             $users      = User::where('role', 'user')->count();
             $diets      = Diet::count();
             $special    = SpecialDiet::count();

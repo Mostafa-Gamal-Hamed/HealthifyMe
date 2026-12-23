@@ -3,7 +3,7 @@
 @section('title', 'Add New Admin')
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .admin-form-container {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -153,7 +153,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         document.addEventListener('DOMContentLoaded', function() {
             // Password toggle functionality
             const togglePassword = document.querySelector('#togglePassword');

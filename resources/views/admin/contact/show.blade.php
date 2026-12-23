@@ -3,7 +3,7 @@
 @section('title', $message->subject)
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .message-container {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -97,7 +97,7 @@
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-danger action-btn"
-                                onclick="return confirm('Are you sure you want to delete this message?');">
+                                data-confirm-click="Are you sure you want to delete this message?">
                                 <i class="fas fa-trash-alt me-2"></i> Delete
                             </button>
                         </form>
@@ -148,7 +148,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             // Toggle reply form
             $('#replyBtn').click(function() {

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Blog;
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -25,7 +26,7 @@ class BlogSeeder extends Seeder
                         </p>
                         <a href='/register' class='btn btn-success mt-3'>Start Your Plan Now</a>
             ",
-            'user_id' => rand(1, 2),
+            'user_id' => User::where('email', 'superadmin@example.test')->firstOrFail()->id,
             'created_at' => now(),
             'updated_at' => now(),
         ]);

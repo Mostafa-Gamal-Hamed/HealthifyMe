@@ -42,7 +42,8 @@
                                     <td>{{ $food->category->name }}</td>
                                     <td>
                                         <img src="{{ asset("storage/$food->image") }}"
-                                            data-featherlight="<img src='{{ asset("storage/$food->image") }}' width='300px'>"
+
+                                    storage/$food->image") }}' width='300px'>"
                                             class="img-fluid rounded-circle" width="80" style="cursor: pointer;"
                                             alt="Food">
                                     </td>
@@ -62,7 +63,7 @@
                                     </td>
                                     <td>
                                         <form action="{{ route('admin.food.delete', $food->id) }}" method="POST"
-                                            onsubmit="return confirm('Are you sure?');">
+                                            data-confirm-submit="Are you sure?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-sm" title="Delete">
@@ -89,7 +90,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             $("#search").on("input", function() {
                 let value = $(this).val().toLowerCase();
@@ -115,12 +116,12 @@
                             tbody.append(`
                             <tr>
                                 <td>${food.id}</td>
-                                <td>${food.name}</td>
-                                <td>${food.category.name}</td>
+                                <td>${escapeHtml(food.name)}</td>
+                                <td>${escapeHtml(food.category.name)}</td>
                                 <td>
-                                    <img src="{{ asset('storage') }}/${food.image}"
-                                            data-featherlight="<img src='{{ asset('storage') }}/${food.image}' width='300px'>"
-                                            class="img-fluid rounded-circle" width="80" style="cursor: pointer;" alt="Food">
+                                    <img src="{{ asset('storage') }}/${escapeHtml(food.image)}"
+
+                                    class="img-fluid rounded-circle" width="80" style="cursor: pointer;" alt="Food">
                                 </td>
                                 <td>${createdAt}</td>
                                 <td>${updatedAt}</td>
@@ -135,7 +136,7 @@
                                     </a>
                                 </td>
                                 <td>
-                                    <form action="{{ url('deleteFood') }}/${food.id}" method="POST" onsubmit="return confirm('Are you sure?');">
+                                    <form action="{{ url('deleteFood') }}/${food.id}" method="POST" data-confirm-submit="Are you sure?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-sm">

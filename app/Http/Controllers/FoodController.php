@@ -16,7 +16,7 @@ class FoodController extends Controller
 
     public function type($type)
     {
-        $category = Category::where("name", $type)->first();
+        $category = Category::where("name", $type)->firstOrFail();
         $foods    = Food::where("category_id", $category->id)->get();
 
         $color = ['danger', 'dark', 'warning', 'success'];
@@ -26,7 +26,7 @@ class FoodController extends Controller
 
     public function show(string $id)
     {
-        $food = Food::find($id);
+        $food = Food::findOrFail($id);
 
         return response()->json([
             "success"  => true,

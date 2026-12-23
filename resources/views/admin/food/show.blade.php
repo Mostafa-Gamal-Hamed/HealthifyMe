@@ -3,7 +3,7 @@
 @section('title', $food->name)
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .food-detail-card {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -138,7 +138,7 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger" title="Delete Food"
-                                        onclick="return confirm('Are you sure you want to delete this food item?')">
+                                        data-confirm-click="Are you sure you want to delete this food item?">
                                         <i class="fas fa-trash-alt me-2"></i> Delete
                                     </button>
                                 </form>

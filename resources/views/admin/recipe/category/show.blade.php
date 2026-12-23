@@ -40,7 +40,7 @@
                     <a href="{{ route('admin.recipeCategory.edit', $category->id) }}" class="btn btn-success btn-sm" title="Edit">
                         <i class="fa-solid fa-edit"></i>
                     </a>
-                    <form action="{{ route('admin.recipeCategory.secondDelete', $category->id) }}" method="POST" onsubmit="return confirm('Are you sure?');">
+                    <form action="{{ route('admin.recipeCategory.secondDelete', $category->id) }}" method="POST" data-confirm-submit="Are you sure?">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-danger btn-sm" title="Delete">

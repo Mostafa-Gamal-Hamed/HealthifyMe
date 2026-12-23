@@ -137,7 +137,7 @@ Route::controller(ContactController::class)->group(function () {
     // Create
     Route::get('contact', 'create')->name("contact.create");
     // Store
-    Route::post('sendMessage', 'store')->name("contact.store");
+    Route::post('sendMessage', 'store')->middleware('throttle:5,1')->name("contact.store");
     // Delete
     Route::delete('deleteMessage/{id}', 'destroy')->name("contact.delete");
     // Delete all
@@ -150,7 +150,7 @@ Route::get('about', function () {
 });
 
 // Newsletter
-Route::post('/store', [NewsletterController::class, 'store'])->name('newsletter.store');
+Route::post('/store', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');
 
 // Privacy Policy
 Route::get('PrivacyPolicy', function () {
@@ -173,7 +173,7 @@ Route::middleware(IsAdmin::class)->group(function () {
             // Show
             Route::get('admin/{id}', 'show')->name("admin.admin.show");
             // Status
-            Route::get('statusAdmin.admin.status/{type}/{id}', 'status')->name("admin.admin.status");
+            Route::patch('statusAdmin.admin.status/{type}/{id}', 'status')->whereIn('type', ['active', 'inactive'])->name("admin.admin.status");
             // Create
             Route::get('createAdmin', 'create')->name("admin.admin.create");
             // Store
@@ -192,7 +192,7 @@ Route::middleware(IsAdmin::class)->group(function () {
         // Show
         Route::get('user/{id}', 'show')->name("admin.user.show");
         // Status
-        Route::get('status/{type}/{id}', 'status')->name("admin.user.status");
+        Route::patch('status/{type}/{id}', 'status')->whereIn('type', ['active', 'inactive'])->name("admin.user.status");
         // Delete
         Route::delete('deleteUser/{id}', 'destroy')->name("admin.user.delete");
         // Search

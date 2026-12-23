@@ -41,7 +41,7 @@ class BlogController extends Controller
     {
         // Check if user is already liked this blog
         if (Auth::check()) {
-            $blog     = Blog::find($id);
+            $blog     = Blog::findOrFail($id);
             $userId   = Auth::user()->id;
             $blogLike = BlogLike::where('blog_id', $blog->id)->where('user_id', $userId)->first();
 
@@ -80,7 +80,7 @@ class BlogController extends Controller
     {
         // Check if user is already liked this blog
         if (Auth::check()) {
-            $blog     = Blog::find($id);
+            $blog     = Blog::findOrFail($id);
             $userId   = Auth::user()->id;
             $blogLike = BlogLike::where('blog_id', $blog->id)->where('user_id', $userId)->first();
 

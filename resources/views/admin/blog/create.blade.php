@@ -3,7 +3,7 @@
 @section('title', 'Create New Blog')
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .blog-form-container {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -80,7 +80,7 @@
                         <div class="mb-4">
                             <label for="image" class="form-label">Featured Image</label>
                             <input type="file" name="image" class="form-control @error('image') is-invalid @enderror"
-                                id="image" accept="image/*" onchange="previewImage(this)">
+                                id="image" accept="image/*" data-image-preview="new">
                             @error('image')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -109,7 +109,7 @@
         integrity="sha512-bib7srucEhHYYWglYvGY+EQb0JAAW0qSOXpkPTMgCgW8eLtswHA/K4TKyD4+FiXcRHcy8z7boYxk0HTACCTFMQ=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         // Initialize TinyMCE
         tinymce.init({
             selector: '#desc',

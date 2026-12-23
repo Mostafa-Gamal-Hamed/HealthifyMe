@@ -17,7 +17,7 @@
 @endsection
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .vegetable-section {
             padding: 5rem 0;
             background-color: #f9fbf8;
@@ -140,7 +140,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             // Animation for vegetable images
             $('.vegetable-img-container').each(function(index) {

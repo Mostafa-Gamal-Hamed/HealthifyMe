@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Blog;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BlogRequest extends FormRequest
 {
@@ -21,11 +23,16 @@ class BlogRequest extends FormRequest
      */
     public function rules(): array
     {
+        $slug = Rule::unique("blogs", "slug");
+        if ($this->route("id") !== null) {
+            $slug->ignore(Blog::findOrFail($this->route("id")));
+        }
+
         return [
-            "title" => "required|max:255",
-            "slug"  => "required|unique:blogs,slug," . $this->id,
-            "image" => "image|mimes:png,jpg,jpeg,gif",
-            "desc"  => "required"
+            "title" => "required|string|max:255",
+            "slug"  => ["required", "string", "max:255", $slug],
+            "image" => "nullable|image|mimes:png,jpg,jpeg,gif|max:5120",
+            "desc"  => "required|string|max:50000"
         ];
     }
 }

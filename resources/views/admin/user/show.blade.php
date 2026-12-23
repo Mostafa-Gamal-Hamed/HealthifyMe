@@ -3,7 +3,7 @@
 @section('title', $user->firstName . ' ' . $user->lastName)
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .profile-container {
             background-color: #ffffff;
             border-radius: 12px;
@@ -82,11 +82,11 @@
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h2 class="mb-0">{{ $user->firstName }} {{ $user->lastName }}</h2>
                     @if ($user->status === 'active')
-                        <button onclick="confirmStatusChange({{ $user->id }} , 'inactive')" class="btn btn-sm btn-danger">
+                        <button data-status-id="{{ $user->id }}" data-new-status="inactive" class="btn btn-sm btn-danger">
                             <i class="fas fa-user-slash me-1"></i> Deactivate Account
                         </button>
                     @else
-                        <button onclick="confirmStatusChange({{ $user->id }} , 'active')" class="btn btn-sm btn-success">
+                        <button data-status-id="{{ $user->id }}" data-new-status="active" class="btn btn-sm btn-success">
                             <i class="fas fa-user-check me-1"></i> Activate Account
                         </button>
                     @endif
@@ -408,7 +408,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             // Owl latestNews
             $('.owl-carousel').owlCarousel({
@@ -433,7 +433,20 @@
                 confirmButtonText: `Yes, set to ${newStatus}!`
             }).then((result) => {
                 if (result.isConfirmed) {
-                    window.location.href = `{{ url('status/${newStatus}/${userId}') }}`;
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = @json(url('status')) + '/' + encodeURIComponent(newStatus) + '/' + encodeURIComponent(userId);
+                    const token = document.createElement('input');
+                    token.type = 'hidden';
+                    token.name = '_token';
+                    token.value = @json(csrf_token());
+                    const method = document.createElement('input');
+                    method.type = 'hidden';
+                    method.name = '_method';
+                    method.value = 'PATCH';
+                    form.append(token, method);
+                    document.body.appendChild(form);
+                    form.submit();
                 }
             });
         }

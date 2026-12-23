@@ -3,7 +3,7 @@
 @section('title', "Edit: $food->name")
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .food-edit-container {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -121,7 +121,7 @@
                                     @if ($food->image)
                                         <img src="{{ asset('storage/' . $food->image) }}" class="current-image"
                                             id="currentImage" alt="Current food image"
-                                            onclick="window.open('{{ asset('storage/' . $food->image) }}', '_blank')">
+                                            data-open-image="{{ asset('storage/' . $food->image) }}">
                                     @else
                                         <div class="alert alert-warning">No image available</div>
                                     @endif
@@ -133,7 +133,7 @@
                                 <label for="image" class="form-label">New Image</label>
                                 <input type="file" name="image"
                                     class="form-control @error('image') is-invalid @enderror" id="image"
-                                    accept="image/*" onchange="previewNewImage(this)">
+                                    accept="image/*" data-image-preview="replacement">
                                 @error('image')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -159,7 +159,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         // Preview new image before upload
         function previewNewImage(input) {
             const preview = document.getElementById('newImagePreview');

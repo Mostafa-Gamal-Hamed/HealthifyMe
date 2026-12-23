@@ -2,17 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\NewsletterRequest;
 use App\Models\Newsletter;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 
 class NewsletterController extends Controller
 {
-    public function store(Request $request)
+    public function store(NewsletterRequest $request): RedirectResponse
     {
-        $validate = $request->validate(["email" => "required|email|max:255|unique:newsletters,email"]);
+        Newsletter::create($request->validated());
 
-        Newsletter::create($validate);
+        // A corrected submission can come from the POST-only error page.
+        $redirect = url()->previous() === route('newsletter.store')
+            ? redirect()->route('/')
+            : redirect()->back();
 
-        return redirect()->back()->with("success", "You have been subscribed to our newsletter.");
+        return $redirect->with('success', 'You have been subscribed to our newsletter.');
     }
 }

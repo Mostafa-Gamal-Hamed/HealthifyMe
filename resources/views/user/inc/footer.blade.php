@@ -62,16 +62,9 @@
                 <ul class="list-unstyled">
                     <li class="mb-3 d-flex align-items-start">
                         <i class="fas fa-envelope mt-1 me-2 text-primary"></i>
-                        <a href="mailto:healthifyme@healthifyme.top" class="text-white text-decoration-none" target="_blank">
-                            healthifyme@healthifyme.top
-                        </a>
+                        <a href="{{ route('contact.create') }}" class="text-white text-decoration-none">Demo contact form</a>
                     </li>
-                    <li class="mb-3 d-flex align-items-start">
-                        <i class="fab fa-whatsapp mt-1 me-2 text-success"></i>
-                        <a href="https://wa.me/201141669674" class="text-white text-decoration-none" target="_blank">
-                            Chat on WhatsApp
-                        </a>
-                    </li>
+                    
                     <li class="d-flex align-items-start">
                         <i class="fas fa-map-marker-alt mt-1 me-2 text-primary"></i>
                         <span>10 Talaat Harb Square, Cairo City</span>
@@ -123,7 +116,6 @@
 
 <!-- Scripts Section -->
 <script src="{{ asset('js/bootstrap.bundle.min.js') }}" defer></script>
-<script src="{{ asset('js/fontawesome.min.js') }}" defer></script>
 <script src="{{ asset('admin/js/Featherlight.js') }}" defer></script>
 @yield('script')
 </body>

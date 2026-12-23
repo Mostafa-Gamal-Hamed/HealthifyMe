@@ -25,28 +25,28 @@
                 <option value="male">Male</option>
                 <option value="female">Female</option>
             </select>
-            <x-input-error class="mt-2" :messages="$errors->get('gender')" />
+            <x-input-error id="profile-diet-gender-error" class="mt-2" :messages="$errors->get('gender')" />
         </div>
 
         <div>
             <x-input-label for="age" :value="__('Age')" />
             <x-text-input id="age" name="age" type="number" class="mt-1 block w-full" :value="old('age', $user->dietInfo ? $user->dietInfo->age : '')"
                 required />
-            <x-input-error class="mt-2" :messages="$errors->get('age')" />
+            <x-input-error id="profile-diet-age-error" class="mt-2" :messages="$errors->get('age')" />
         </div>
 
         <div>
             <x-input-label for="weight" :value="__('Weight')" />
             <x-text-input id="weight" name="weight" type="number" class="mt-1 block w-full" :value="old('weight', $user->dietInfo ? $user->dietInfo->weight : '')"
                 step="0.01" required />
-            <x-input-error class="mt-2" :messages="$errors->get('weight')" />
+            <x-input-error id="profile-diet-weight-error" class="mt-2" :messages="$errors->get('weight')" />
         </div>
 
         <div>
             <x-input-label for="height" :value="__('Height')" />
             <x-text-input id="height" name="height" type="number" class="mt-1 block w-full" :value="old('height', $user->dietInfo ? $user->dietInfo->height : '')"
                 step="0.01" required />
-            <x-input-error class="mt-2" :messages="$errors->get('height')" />
+            <x-input-error id="profile-diet-height-error" class="mt-2" :messages="$errors->get('height')" />
         </div>
 
         <div>
@@ -59,7 +59,7 @@
                 <option value="high">High</option>
                 <option value="professional">Professional</option>
             </select>
-            <x-input-error class="mt-2" :messages="$errors->get('activity_level')" />
+            <x-input-error id="profile-diet-activity_level-error" class="mt-2" :messages="$errors->get('activity_level')" />
         </div>
 
         <div>
@@ -69,21 +69,21 @@
                     'workout_hours_per_week',
                     $user->dietInfo ? $user->dietInfo->workout_hours_per_week : '',
                 )" required />
-            <x-input-error class="mt-2" :messages="$errors->get('workout_hours_per_week')" />
+            <x-input-error id="profile-diet-workout_hours_per_week-error" class="mt-2" :messages="$errors->get('workout_hours_per_week')" />
         </div>
 
         <div>
             <x-input-label for="bodyFat" :value="__('Body fat')" />
             <x-text-input id="bodyFat" name="bodyFat" type="number" class="mt-1 block w-full" :value="old('bodyFat', $user->dietInfo ? $user->dietInfo->bodyFat : '')"
                 step="0.01" required />
-            <x-input-error class="mt-2" :messages="$errors->get('bodyFat')" />
+            <x-input-error id="profile-diet-bodyFat-error" class="mt-2" :messages="$errors->get('bodyFat')" />
         </div>
 
         <div>
             <x-input-label for="bodyWater" :value="__('Body water')" />
             <x-text-input id="bodyWater" name="bodyWater" type="number" class="mt-1 block w-full" :value="old('bodyWater', $user->dietInfo ? $user->dietInfo->bodyWater : '')"
                 step="0.01" required />
-            <x-input-error class="mt-2" :messages="$errors->get('bodyWater')" />
+            <x-input-error id="profile-diet-bodyWater-error" class="mt-2" :messages="$errors->get('bodyWater')" />
         </div>
 
         <div>
@@ -96,14 +96,14 @@
                 <option value="weight gain">Weight gain</option>
                 <option value="increased muscle">Increased muscle mass</option>
             </select>
-            <x-input-error class="mt-2" :messages="$errors->get('target')" />
+            <x-input-error id="profile-diet-target-error" class="mt-2" :messages="$errors->get('target')" />
         </div>
 
         <div>
             <x-input-label for="diseases" :value="__('Disease')" />
             <x-textarea name="diseases" id="diseases" placeholder="Any disease that affects weight." rows="5" required
                 class="bg-gray-50" :value="old('diseases', $user->dietInfo ? $user->dietInfo->diseases : '')" />
-            <x-input-error class="mt-2" :messages="$errors->get('diseases')" />
+            <x-input-error id="profile-diet-diseases-error" class="mt-2" :messages="$errors->get('diseases')" />
             <span class="text-muted">Diseases related to allergies, vitamin and mineral deficiencies, or blood-related diseases.</span>
         </div>
 
@@ -111,14 +111,14 @@
             <x-input-label for="treatment" :value="__('Treatment that affects weight.')" />
             <x-text-input id="treatment" name="treatment" type="text" class="mt-1 block w-full" :value="old('treatment', $user->dietInfo ? $user->dietInfo->treatment : '')"
                 step="0.01" required />
-            <x-input-error class="mt-2" :messages="$errors->get('treatment')" />
+            <x-input-error id="profile-diet-treatment-error" class="mt-2" :messages="$errors->get('treatment')" />
         </div>
 
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
 
             @if (session('status') === 'profile-updated')
-                <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)"
+                <p data-auto-dismiss
                     class="text-sm text-gray-600">{{ __('Saved.') }}</p>
             @endif
         </div>

@@ -37,8 +37,8 @@
                                     <td scope="row">{{ $diet->id }}</td>
                                     <td>{{ $diet->name }}</td>
                                     <td>
-                                        <span data-featherlight="<p>{{ $diet->description }}</p>" style="cursor: pointer;">
-                                            {!! Str::limit($diet->description, 50, '....') !!}
+                                        <span  style="cursor: pointer;">
+                                            {{ Str::limit(strip_tags($diet->description), 50, '....') }}
                                         </span>
                                     </td>
                                     <td>{{ $diet->calories }}</td>
@@ -53,7 +53,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-sm"
-                                                onclick="return confirm('Are you sure?');">
+                                                data-confirm-click="Are you sure?">
                                                 <i class="fas fa-trash-alt"></i>
                                             </button>
                                         </form>
@@ -78,7 +78,7 @@
 
 @section('script')
     @if ($diets->isNotEmpty())
-        <script>
+        <script nonce="{{ request()->attributes->get('csp_nonce') }}">
             $(document).ready(function() {
                 $("#search").on("input", function() {
                     var value = $(this).val().toLowerCase();
@@ -105,31 +105,30 @@
                                     var updated_at = new Date(diet.updated_at);
                                     var updatedAt  = updated_at.toLocaleDateString('en-GB');
 
-                                    var data = `data-featherlight='<p>${diet.description}</p>'`;
                                     var description = `
-                                        <span ${data} style="cursor: pointer;">
-                                            ${diet.description.length > 50 ? diet.description.substring(0, 50) + '....' : diet.description}
+                                        <span style="cursor: pointer;">
+                                            ${escapeHtml(diet.description.length > 50 ? diet.description.substring(0, 50) + '....' : diet.description)}
                                         </span>
                                     `;
 
                                     body.append(`
                                         <tr>
                                             <td scope="row">${diet.id}</td>
-                                            <td>${diet.name}</td>
+                                            <td>${escapeHtml(diet.name)}</td>
                                             <td>${description}</td>
-                                            <td>${diet.calories}</td>
+                                            <td>${escapeHtml(diet.calories)}</td>
                                             <td>${updatedAt}</td>
                                             <td>
-                                                <a href="{{ route('admin.diet.edit', $diet->id) }}" class="btn btn-sm btn-success">
+                                                <a href="{{ url('editDiet') }}/${diet.id}" class="btn btn-sm btn-success">
                                                     <i class="fa-solid fa-edit"></i></i>
                                                 </a>
                                             </td>
                                             <td>
-                                                <form action="{{ route('admin.diet.delete', $diet->id) }}" method="POST">
+                                                <form action="{{ url('deleteDiet') }}/${diet.id}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-danger btn-sm"
-                                                        onclick="return confirm('Are you sure?');">
+                                                        data-confirm-click="Are you sure?">
                                                         <i class="fas fa-trash-alt"></i>
                                                     </button>
                                                 </form>

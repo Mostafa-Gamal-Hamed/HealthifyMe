@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="{{ asset('css/owl.carousel.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/owl.theme.default.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/owl.theme.green.min.css') }}">
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         #veg {
             transition: 1s ease-in-out !important;
         }
@@ -137,7 +137,7 @@
                                     <div class="card-body">
                                         <h5 class="card-title text-center"><strong>{{ $blog->title }}</strong></h5>
                                         <p class="text-end text-muted p-0">{{ $blog->created_at->diffForHumans() }}</p>
-                                        <p class="card-text mb-2">{!! Str::limit($blog->desc, 100) !!}</p>
+                                        <p class="card-text mb-2">{{ Str::limit(strip_tags($blog->desc), 100) }}</p>
                                         <a href="{{ route('blog.show', $blog->id) }}"
                                             class="btn btn-outline-success px-5">Read</a>
                                     </div>
@@ -249,7 +249,7 @@
 
 @section('script')
     <script src="{{ asset('js/owl.carousel.min.js') }}"></script>
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             // Loader
             setTimeout(function() {

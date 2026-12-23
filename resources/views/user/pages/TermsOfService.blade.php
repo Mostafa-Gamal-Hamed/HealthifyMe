@@ -12,7 +12,7 @@
 @endsection
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .terms-page {
             line-height: 1.8;
         }
@@ -137,7 +137,7 @@
                         <p>If you have any questions about these Terms, please contact us:</p>
                         <div class="d-flex align-items-center mb-2">
                             <i class="fas fa-envelope me-3 text-success"></i>
-                            <a href="mailto:healthifyme@healthifyme.top">healthifyme@healthifyme.top</a>
+                            <a href="{{ route('contact.create') }}">Demo contact form</a>
                         </div>
                         <div class="d-flex align-items-center">
                             <i class="fas fa-globe me-3 text-success"></i>

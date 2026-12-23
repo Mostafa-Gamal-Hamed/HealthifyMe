@@ -21,7 +21,7 @@ class UserController extends Controller
 
     public function show(string $id)
     {
-        $user         = User::findOrFail($id);
+        $user         = User::whereIn('role', ['user', 'doctor'])->findOrFail($id);
         $specialDiets = SpecialDiet::where('user_id', $id)->latest()->get();
         $dietInfo     = $user->dietInfo;
 
@@ -54,7 +54,7 @@ class UserController extends Controller
 
     public function status(string $type, $id)
     {
-        $user         = User::findOrFail($id);
+        $user         = User::whereIn('role', ['user', 'doctor'])->findOrFail($id);
         $askForDiet   = $user->askForDiet;
         $user->status = $type;
         $user->save();
@@ -72,7 +72,7 @@ class UserController extends Controller
 
     public function destroy(string $id)
     {
-        $user = User::findOrFail($id);
+        $user = User::whereIn('role', ['user', 'doctor'])->findOrFail($id);
 
         $user->diets()->detach();
         $user->delete();
@@ -82,11 +82,11 @@ class UserController extends Controller
 
     public function search(string $search)
     {
-        $users = User::where('role', 'user')->whereAny([
+        $users = User::whereIn('role', ['user', 'doctor'])->whereAny([
             'firstName',
             'lastName',
             'email',
-        ], 'like', "%{$search}%")->get();
+        ], 'like', "%{$search}%")->limit(50)->get(['id', 'firstName', 'lastName', 'email', 'status', 'email_verified_at', 'created_at']);
 
         return response()->json(['users' => $users]);
     }

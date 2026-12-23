@@ -23,9 +23,9 @@ class ContactRequest extends FormRequest
     {
         return [
             'name'    => 'required|string|regex:/^[\pL\s]+$/u|min:3|max:255',
-            'email'   => 'required|email',
-            'subject' => 'required|string',
-            'message' => 'required|string',
+            'email'   => 'required|email|max:255',
+            'subject' => 'required|string|max:255',
+            'message' => 'required|string|min:10|max:1000',
         ];
     }
 }

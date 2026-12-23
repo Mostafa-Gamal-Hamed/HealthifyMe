@@ -3,7 +3,7 @@
 @section('title', $recipe->title)
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .recipe-detail-container {
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -180,7 +180,7 @@
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-danger " title="Delete Recipe"
-                                onclick="return confirm('Are you sure you want to delete this recipe?')">
+                                data-confirm-click="Are you sure you want to delete this recipe?">
                                 <i class="fas fa-trash-alt me-2"></i> Delete
                             </button>
                         </form>
@@ -192,7 +192,7 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         // Initialize any tooltips
         $(function() {
             $('[title]').tooltip();

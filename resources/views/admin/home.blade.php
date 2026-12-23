@@ -3,7 +3,7 @@
 @section('title', 'Dashboard')
 
 @section('style')
-    <style>
+    <style nonce="{{ request()->attributes->get('csp_nonce') }}">
         .dashboard-card {
             border: none;
             border-radius: 10px;
@@ -239,7 +239,7 @@
 
 @section('script')
     <script src="{{ asset('admin/js/chart.js') }}"></script>
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         document.addEventListener('DOMContentLoaded', function() {
             // Hide loading spinner
             document.getElementById('loadingSpinner').style.display = 'none';

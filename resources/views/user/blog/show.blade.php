@@ -28,13 +28,13 @@
             </div>
             <div class="d-flex justify-content-end align-items-center gap-3 mt-3">
                 <button type="button" class="btn btn-outline-primary border px-5" id="like"
-                    data-id="{{ $blog->id }}" data-user="{{ Auth::id() ?? 0 }}">
+                    data-id="{{ $blog->id }}">
                     <i class="fa-solid fa-thumbs-up"></i> <span
                         id="likes-count-{{ $blog->id }}">{{ $blog->likes_count }}</span>
                 </button>
 
                 <button type="button" class="btn btn-outline-danger border px-5" id="disLike"
-                    data-id="{{ $blog->id }}" data-user="{{ Auth::id() ?? 0 }}">
+                    data-id="{{ $blog->id }}">
                     <i class="fa-solid fa-thumbs-down"></i> <span
                         id="disLike-count-{{ $blog->id }}">{{ $blog->disLikes_count }}</span>
                 </button>
@@ -44,18 +44,16 @@
 @endsection
 
 @section('script')
-    <script>
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         $(document).ready(function() {
             $("#like").on('click', function(e) {
                 e.preventDefault();
 
                 const button = $(this);
                 const id     = button.data('id');
-                const user   = button.data('user');
                 const url    = "{{ url('blog/like') }}/" + id;
                 const data   = {
                     _token: '{{ csrf_token() }}',
-                    user: user
                 };
 
                 $.ajax({
@@ -80,11 +78,9 @@
 
                 const button = $(this);
                 const id     = button.data('id');
-                const user   = button.data('user');
                 const url    = "{{ url('blog/disLike') }}/" + id;
                 const data   = {
                     _token: '{{ csrf_token() }}',
-                    user: user
                 };
 
                 $.ajax({
